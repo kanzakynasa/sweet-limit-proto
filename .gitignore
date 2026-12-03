@@ -9,9 +9,11 @@ Thumbs.db
 *.backup.*
 *.tmp
 
-# Test artifacts
+# Test & verification artifacts
 scratch/
 test_screen_*.png
 preview_test.png
 preview_device_crop.png
 preview_verified.png
+verified_*.png
+.taste-skill/
