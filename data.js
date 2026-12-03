@@ -228,7 +228,7 @@ const INITIAL_DATA = {
       naturalGlucose: 3.0,
       spoonEquiv: 6.75,
       warningPercentage: 90,
-      description: "Melebihi jatah sisa harian Anda! Mengandung gula cair pekat dan boba berkarbohidrat tinggi.",
+      description: "Melebihi sisa kuota harian Anda. Mengandung sirup gula pekat dan boba berkarbohidrat tinggi.",
       alternatives: [
         {
           name: "Boba Less Sugar 30% / Fresh Milk",
@@ -255,7 +255,7 @@ const INITIAL_DATA = {
       naturalGlucose: 0.0,
       spoonEquiv: 8.75,
       warningPercentage: 116,
-      description: "Melebihi 100% total batas rekomendasi harian dalam sekali teguk!",
+      description: "Satu sajian sudah melampaui 100% batas rekomendasi harian Anda.",
       alternatives: [
         {
           name: "Sparkling Water + Jeruk Lemon",
@@ -298,7 +298,7 @@ const INITIAL_DATA = {
       tag: "Disiplin Sehat",
       tagColor: "#059669",
       tagBg: "#D1FAE5",
-      body: "Hebat! Anda berhasil 5 hari berturut-turut di bawah batas rekomendasi konsumsi gula BPOM. Pertahankan!",
+      body: "Anda menjaga asupan gula di bawah batas harian selama 5 hari berturut-turut.",
       actionText: "Lihat Laporan"
     }
   ],

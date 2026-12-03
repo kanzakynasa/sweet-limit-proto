@@ -277,8 +277,8 @@ function switchAuthTab(type) {
   if (type === 'login') {
     if (tabMasuk) tabMasuk.classList.add('active');
     if (tabDaftar) tabDaftar.classList.remove('active');
-    if (titleEl) titleEl.innerText = 'Selamat Datang Kembali';
-    if (subEl) subEl.innerText = 'Lanjutkan perjalanan pola hidup sehat rendah gula Anda bersama SweetLimits.';
+    if (titleEl) titleEl.innerText = 'Masuk ke SweetLimits';
+    if (subEl) subEl.innerText = 'Lanjutkan pemantauan asupan gula harian Anda.';
     if (nameGroup) nameGroup.style.display = 'none';
     if (submitText) submitText.innerText = 'Masuk ke SweetLimits';
   } else {
