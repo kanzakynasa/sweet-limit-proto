@@ -90,6 +90,7 @@ function createInitialAppState() {
     notifications: window.SWEET_LIMIT_DATA.notifications.map(item => ({ ...item })),
     schedules: window.SWEET_LIMIT_DATA.schedules.map(item => ({ ...item })),
     watchlist: [],
+    scannedCatalog: [],
     currentScannedProduct:
       window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === "prod-jasmine-tea") ||
       window.SWEET_LIMIT_DATA.productsCatalog[0],
@@ -110,7 +111,8 @@ function persistState() {
       historyItems: appState.historyItems,
       notifications: appState.notifications,
       schedules: appState.schedules,
-      watchlist: appState.watchlist
+      watchlist: appState.watchlist,
+      scannedCatalog: appState.scannedCatalog
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (_) {
@@ -134,15 +136,33 @@ function loadPersistedState() {
     if (Array.isArray(saved.notifications)) appState.notifications = saved.notifications;
     if (Array.isArray(saved.schedules)) appState.schedules = saved.schedules;
     if (Array.isArray(saved.watchlist)) appState.watchlist = saved.watchlist;
+    if (Array.isArray(saved.scannedCatalog)) appState.scannedCatalog = saved.scannedCatalog;
     appState.todayStats.target = appState.user.dailyTarget || appState.todayStats.target || 30.0;
   } catch (_) {
     // Corrupted JSON falls back cleanly to initial state
   }
 }
 
+function findProductById(prodId) {
+  const staticList = window.SWEET_LIMIT_DATA?.productsCatalog || [];
+  const barcodeList = Object.values(window.SWEET_LIMIT_DATA?.barcodeDatabase || {});
+  const dynamicList = Array.isArray(appState.scannedCatalog) ? appState.scannedCatalog : [];
+  return [...dynamicList, ...staticList, ...barcodeList].find(p => p.id === prodId) || null;
+}
+
+function registerScannedProduct(prod) {
+  if (!prod || !prod.id) return;
+  if (!Array.isArray(appState.scannedCatalog)) appState.scannedCatalog = [];
+  const existingIdx = appState.scannedCatalog.findIndex(p => p.id === prod.id);
+  if (existingIdx >= 0) appState.scannedCatalog[existingIdx] = prod;
+  else appState.scannedCatalog.unshift(prod);
+  if (appState.scannedCatalog.length > 30) appState.scannedCatalog.pop();
+  persistState();
+}
+
 function renderAllScreens() {
   recomputeTodayConsumed();
-  switchScanSample(appState.currentScannedProduct.id);
+  updateScanResultUI(appState.currentScannedProduct);
   loadProductAnalysisScreen(appState.currentScannedProduct);
   renderHomeDashboard();
   renderHistoryScreen();
@@ -191,6 +211,9 @@ let activeDialogConfirmHandler = null;
 function showToast(message, variant = "success") {
   const container = document.getElementById("appToastContainer");
   if (!container) return;
+
+  // Keep toast feedback crisp and non-stacking so it never covers controls
+  container.innerHTML = "";
 
   const toast = document.createElement("div");
   toast.className = `app-toast ${variant === "warning" ? "toast-warning" : (variant === "danger" ? "toast-danger" : "")}`;
@@ -331,7 +354,12 @@ function navigateTo(screenId) {
     // Sync bottom navigation active icon
     updateBottomNavActive(screenId);
 
-    // Trigger screen-specific initializers
+    // Trigger screen-specific initializers & camera lifecycle
+    if (screenId !== 'screen-smartscan') {
+      stopSmartScanCamera();
+    } else {
+      onEnterSmartScanScreen();
+    }
     if (screenId === 'screen-home') renderHomeDashboard();
     if (screenId === 'screen-history') renderHistoryScreen();
     if (screenId === 'screen-trends') renderTrendsScreen();
@@ -843,12 +871,87 @@ function renderHomeDashboard() {
 }
 
 // ============================================================
-// 6. SMARTSCAN & KAMERA OCR SIMULATION
+// 6. SMARTSCAN REAL CAMERA, BARCODE/QR DECODER & BPOM OCR
 // ============================================================
-function switchScanSample(productId) {
-  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === productId);
-  if (!prod) return;
+const smartScanState = {
+  mode: 'barcode', // 'barcode' | 'bpom' | 'sample'
+  stream: null,
+  facingMode: 'environment',
+  torchOn: false,
+  detectTimer: null,
+  barcodeDetector: null,
+  zxingReader: null,
+  isBusy: false,
+  lastDetectedCode: '',
+  lastDetectedAt: 0
+};
 
+const _loadedScripts = {};
+function loadExternalScriptOnce(url) {
+  if (_loadedScripts[url]) return _loadedScripts[url];
+  _loadedScripts[url] = new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${url}"]`);
+    if (existing) {
+      resolve();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = url;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      delete _loadedScripts[url];
+      reject(new Error(`Gagal memuat modul ${url}`));
+    };
+    document.head.appendChild(script);
+  });
+  return _loadedScripts[url];
+}
+
+function buildNormalizedProduct(raw) {
+  const sugar = Math.max(0, Number(Number(raw.sugarPerServing || 0).toFixed(1)));
+  const target = appState.todayStats.target || 30.0;
+  const pct = Math.round((sugar / target) * 100);
+  const grade = sugar === 0 ? 'BEBAS GULA' : (pct > 100 ? 'OVER LIMIT' : (sugar > 20 ? 'TINGGI GULA' : (sugar > 10 ? 'SEDANG' : 'RENDAH GULA')));
+  const gradeColor = sugar > 20 || pct > 100 ? '#B91C1C' : (sugar > 10 ? '#B45309' : '#047857');
+  const gradeBg = sugar > 20 || pct > 100 ? '#FEF2F2' : (sugar > 10 ? '#FFFBEB' : '#ECFDF5');
+
+  const defaultAlts = sugar > 10
+    ? [
+        { name: 'Air Mineral / Teh Tawar Dingin', desc: 'Tanpa pemanis tambahan sama sekali', sugar: '0g Gula', tag: 'Pilihan Terbaik' },
+        { name: 'Versi Less Sugar / Tanpa Gula', desc: 'Cek label BPOM dengan gula ≤ 5g per sajian', sugar: '≤ 5g Gula', tag: 'Lebih Aman' }
+      ]
+    : [
+        { name: 'Tetap Jaga Porsi Harian', desc: 'Kadar gula produk ini tergolong rendah untuk 1 sajian', sugar: `${sugar.toFixed(1)}g Gula`, tag: 'Aman' }
+      ];
+
+  return {
+    id: raw.id || `scan-${Date.now()}`,
+    barcode: raw.barcode || '',
+    bpomNumber: raw.bpomNumber || '',
+    sourceLabel: raw.sourceLabel || 'Hasil Pindai Kamera',
+    imageUrl: raw.imageUrl || '',
+    name: raw.name || 'Produk Kemasan Terpindai',
+    categoryName: raw.categoryName || 'Produk Kemasan BPOM',
+    servingSize: raw.servingSize || '1 sajian',
+    servingDetails: raw.servingDetails || raw.servingSize || '1 sajian',
+    packaging: raw.packaging || 'Kemasan Siap Konsumsi',
+    grade,
+    gradeColor,
+    gradeBg,
+    sugarPerServing: sugar,
+    calories: Math.max(0, Math.round(Number(raw.calories || 0))),
+    sodium: Math.max(0, Math.round(Number(raw.sodium || 0))),
+    sucrose: Number((raw.sucrose != null ? raw.sucrose : sugar * 0.85).toFixed(1)),
+    naturalGlucose: Number((raw.naturalGlucose != null ? raw.naturalGlucose : sugar * 0.15).toFixed(1)),
+    spoonEquiv: Number((sugar / 4).toFixed(1)),
+    warningPercentage: pct,
+    alternatives: Array.isArray(raw.alternatives) && raw.alternatives.length ? raw.alternatives : defaultAlts
+  };
+}
+
+function updateScanResultUI(prod) {
+  if (!prod) return;
   appState.currentScannedProduct = prod;
   const target = appState.todayStats.target || 30.0;
   const pct = Math.round((prod.sugarPerServing / target) * 100);
@@ -859,10 +962,18 @@ function switchScanSample(productId) {
   const sugarVal = document.getElementById('scanSugarValue');
   const percentText = document.getElementById('scanPercentageText');
   const servingText = document.getElementById('scanServingText');
+  const sourceBadge = document.getElementById('scanSourceBadge');
 
-  if (ocrServing) ocrServing.innerText = `Takaran Saji: ${prod.servingSize}`;
+  if (ocrServing) {
+    ocrServing.innerText = prod.bpomNumber
+      ? `${prod.bpomNumber} • ${prod.servingSize}`
+      : (prod.barcode ? `Barcode ${prod.barcode} • ${prod.servingSize}` : `Takaran Saji: ${prod.servingSize}`);
+  }
   if (ocrSugar) {
-    ocrSugar.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg><span>Terbaca Jelas: Gula Total ${escapeHtml(formatSugar(prod.sugarPerServing))}</span>`;
+    ocrSugar.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Terbaca Jelas: Gula Total ${escapeHtml(formatSugar(prod.sugarPerServing))}</span>`;
+  }
+  if (sourceBadge) {
+    sourceBadge.innerText = prod.sourceLabel || 'Hasil Pindai Instan';
   }
   if (prodName) prodName.innerText = prod.name;
   if (sugarVal) {
@@ -870,45 +981,707 @@ function switchScanSample(productId) {
     sugarVal.className = `pill-badge ${prod.sugarPerServing > 20 ? 'pill-danger' : (prod.sugarPerServing > 10 ? 'pill-warning' : 'pill-success')}`;
   }
   if (percentText) percentText.innerText = `${pct}% dari batas harian (${formatSugar(target)})`;
-  if (servingText) servingText.innerText = prod.servingDetails;
+  if (servingText) servingText.innerText = prod.servingDetails || prod.servingSize;
+}
+
+function switchScanSample(productId) {
+  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === productId);
+  if (!prod) return;
+  updateScanResultUI({ ...prod, sourceLabel: 'Sampel Uji Prototipe' });
+}
+
+function setScanLoading(active, title = 'Memproses Pemindaian...', sub = 'Membaca informasi produk kemasan') {
+  const overlay = document.getElementById('scanLoadingOverlay');
+  const titleEl = document.getElementById('scanLoadingTitle');
+  const subEl = document.getElementById('scanLoadingSub');
+  const shutterBtn = document.getElementById('scanShutterBtn');
+  if (titleEl) titleEl.innerText = title;
+  if (subEl) subEl.innerText = sub;
+  if (overlay) overlay.classList.toggle('active', Boolean(active));
+  if (shutterBtn) {
+    shutterBtn.disabled = Boolean(active);
+    if (active) shutterBtn.setAttribute('aria-busy', 'true');
+    else shutterBtn.removeAttribute('aria-busy');
+  }
+}
+
+function setCameraStatusUI(label, isLive = false, promptTitle = '', promptDesc = '') {
+  const badge = document.getElementById('cameraStatusBadge');
+  const prompt = document.getElementById('cameraStartPrompt');
+  const pTitle = document.getElementById('cameraPromptTitle');
+  const pDesc = document.getElementById('cameraPromptDesc');
+  const laser = document.querySelector('.scanner-laser');
+
+  if (badge) {
+    badge.innerText = label;
+    badge.classList.toggle('live', Boolean(isLive));
+  }
+  if (prompt) {
+    const hidePrompt = Boolean(isLive) || smartScanState.mode === 'sample';
+    prompt.classList.toggle('hidden', hidePrompt);
+  }
+  if (pTitle && promptTitle) pTitle.innerText = promptTitle;
+  if (pDesc && promptDesc) pDesc.innerText = promptDesc;
+  if (laser) {
+    laser.classList.toggle('scanning-live', Boolean(isLive) && smartScanState.mode === 'barcode');
+  }
+}
+
+function setSmartScanMode(mode) {
+  smartScanState.mode = mode;
+  const map = {
+    barcode: 'scanModeBarcode',
+    bpom: 'scanModeBpom',
+    sample: 'scanModeSample'
+  };
+  Object.entries(map).forEach(([key, id]) => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      const active = key === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+  });
+
+  const sampleDrawer = document.getElementById('scanSampleDrawer');
+  const guide = document.getElementById('scanGuideText');
+  if (sampleDrawer) {
+    sampleDrawer.style.display = mode === 'sample' ? 'block' : 'none';
+  }
+  if (guide) {
+    if (mode === 'barcode') {
+      guide.innerHTML = 'Arahkan kamera belakang ke <strong>barcode kemasan</strong> atau kode QR BPOM';
+    } else if (mode === 'bpom') {
+      guide.innerHTML = 'Arahkan kamera ke tabel <strong>Informasi Nilai Gizi BPOM</strong> lalu tekan tombol pindai';
+    } else {
+      guide.innerHTML = 'Pilih produk contoh di bawah untuk simulasi analisis cepat';
+    }
+  }
+
+  if (mode === 'sample') {
+    stopSmartScanCamera();
+    setCameraStatusUI('Mode Sampel Uji', false);
+    const select = document.getElementById('scanSampleSelect');
+    if (select) switchScanSample(select.value);
+  } else {
+    const isLive = Boolean(smartScanState.stream);
+    setCameraStatusUI(
+      isLive ? (mode === 'barcode' ? 'Memindai Barcode...' : 'Kamera Aktif • Siap OCR') : 'Kamera Siap',
+      isLive
+    );
+    if (isLive) {
+      if (mode === 'barcode') startLiveBarcodeLoop();
+      else stopLiveBarcodeLoop();
+    }
+  }
+}
+
+function onEnterSmartScanScreen() {
+  updateScanResultUI(appState.currentScannedProduct);
+  if (smartScanState.mode === 'sample') return;
+
+  const isLocalOrHttps = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCameraStatusUI(
+      'Mode Foto / Kode',
+      false,
+      'Kamera Langsung Memerlukan HTTPS',
+      'Browser membatasi live kamera pada halaman non-HTTPS. Gunakan tombol Foto / Galeri untuk memotret kemasan langsung dari kamera HP, atau masukkan Kode Barcode.'
+    );
+    return;
+  }
+
+  if (!isLocalOrHttps) {
+    setCameraStatusUI(
+      'Buka via HTTPS',
+      false,
+      'Aktifkan via HTTPS atau Foto Langsung',
+      'Untuk live preview kamera smartphone, buka aplikasi lewat HTTPS (GitHub Pages / localhost). Anda tetap bisa memotret kemasan sekarang lewat tombol Foto / Galeri.'
+    );
+    return;
+  }
+
+  // Show clean ready state; if camera permission already granted, start automatically
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'camera' }).then(res => {
+      if (res.state === 'granted' && appState.activeScreen === 'screen-smartscan' && smartScanState.mode !== 'sample') {
+        startSmartScanCamera();
+      } else {
+        setCameraStatusUI('Kamera Siap', false);
+      }
+    }).catch(() => {
+      setCameraStatusUI('Kamera Siap', false);
+    });
+  } else {
+    setCameraStatusUI('Kamera Siap', false);
+  }
+}
+
+async function startSmartScanCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCameraStatusUI(
+      'Kamera Tidak Tersedia',
+      false,
+      'Akses Kamera Langsung Tidak Tersedia',
+      'Perangkat atau konteks browser ini tidak mendukung live stream kamera. Gunakan tombol Foto / Galeri (kamera bawaan HP) atau input Kode Barcode.'
+    );
+    showToast('Gunakan tombol Foto / Galeri untuk memotret kemasan dengan kamera HP.', 'warning');
+    return;
+  }
+
+  stopSmartScanCamera();
+  setCameraStatusUI('Meminta Izin Kamera...', false);
+
+  try {
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: smartScanState.facingMode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+    } catch (_) {
+      // Fallback to any available webcam / camera
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+
+    smartScanState.stream = stream;
+    const video = document.getElementById('smartScanVideo');
+    if (video) {
+      video.srcObject = stream;
+      await video.play();
+      video.classList.add('streaming');
+    }
+
+    const facingLabel = smartScanState.facingMode === 'environment' ? 'Belakang' : 'Depan';
+    setCameraStatusUI(
+      smartScanState.mode === 'barcode' ? `Kamera ${facingLabel} • Pindai Barcode` : `Kamera ${facingLabel} • Siap OCR`,
+      true
+    );
+    showToast(`Kamera ${facingLabel.toLowerCase()} aktif. Arahkan ke barcode atau label gizi BPOM.`);
+
+    if (smartScanState.mode === 'barcode') {
+      startLiveBarcodeLoop();
+    }
+  } catch (err) {
+    const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+    const notFound = err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError');
+    const title = denied
+      ? 'Izin Kamera Ditolak'
+      : (notFound ? 'Kamera Tidak Ditemukan' : 'Gagal Mengakses Kamera');
+    const desc = denied
+      ? 'Aktifkan izin kamera pada pengaturan browser Anda, lalu ketuk Aktifkan Kamera lagi — atau gunakan tombol Foto / Galeri.'
+      : (notFound
+          ? 'Perangkat ini tidak memiliki kamera aktif. Gunakan tombol Foto / Galeri atau masukkan Kode Barcode manual.'
+          : 'Pastikan aplikasi dibuka lewat HTTPS atau tidak sedang dipakai aplikasi kamera lain. Anda juga bisa pakai Foto / Galeri.');
+    setCameraStatusUI('Kamera Nonaktif', false, title, desc);
+    showToast(title, 'warning');
+  }
+}
+
+function stopSmartScanCamera() {
+  stopLiveBarcodeLoop();
+  smartScanState.torchOn = false;
+  const flashBtn = document.getElementById('scanFlashBtn');
+  if (flashBtn) flashBtn.setAttribute('aria-pressed', 'false');
+
+  if (smartScanState.stream) {
+    smartScanState.stream.getTracks().forEach(track => {
+      try { track.stop(); } catch (_) {}
+    });
+    smartScanState.stream = null;
+  }
+  const video = document.getElementById('smartScanVideo');
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+    video.classList.remove('streaming');
+  }
+}
+
+async function switchCameraFacing() {
+  smartScanState.facingMode = smartScanState.facingMode === 'environment' ? 'user' : 'environment';
+  if (smartScanState.stream) {
+    await startSmartScanCamera();
+  } else {
+    showToast(`Preferensi kamera diubah ke kamera ${smartScanState.facingMode === 'environment' ? 'belakang' : 'depan'}.`);
+  }
+}
+
+async function toggleFlashlight() {
+  const flashBtn = document.getElementById('scanFlashBtn');
+  const nextState = !smartScanState.torchOn;
+
+  if (smartScanState.stream) {
+    const track = smartScanState.stream.getVideoTracks()[0];
+    if (track && typeof track.getCapabilities === 'function') {
+      const caps = track.getCapabilities();
+      if (caps && caps.torch) {
+        try {
+          await track.applyConstraints({ advanced: [{ torch: nextState }] });
+          smartScanState.torchOn = nextState;
+          if (flashBtn) flashBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false');
+          showToast(nextState ? 'Lampu kilat kamera dinyalakan.' : 'Lampu kilat kamera dimatikan.');
+          return;
+        } catch (_) {}
+      }
+    }
+    showToast('Lampu kilat (torch) tidak didukung pada lensa/browser ini.', 'warning');
+    return;
+  }
+
+  // Fallback brightness boost when camera stream is not active
+  const vf = document.getElementById('cameraViewfinder');
+  if (vf) {
+    smartScanState.torchOn = nextState;
+    vf.style.filter = nextState ? 'brightness(1.22)' : 'none';
+    if (flashBtn) flashBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false');
+  }
+}
+
+function stopLiveBarcodeLoop() {
+  if (smartScanState.detectTimer) {
+    clearInterval(smartScanState.detectTimer);
+    smartScanState.detectTimer = null;
+  }
+}
+
+async function ensureBarcodeDetector() {
+  if ('BarcodeDetector' in window) {
+    if (!smartScanState.barcodeDetector) {
+      const supported = typeof window.BarcodeDetector.getSupportedFormats === 'function'
+        ? await window.BarcodeDetector.getSupportedFormats()
+        : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code'];
+      const wanted = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'].filter(f => supported.includes(f));
+      smartScanState.barcodeDetector = new window.BarcodeDetector({ formats: wanted.length ? wanted : supported });
+    }
+    return { type: 'native', detector: smartScanState.barcodeDetector };
+  }
+
+  // Fallback: lazy-load ZXing browser library for iOS Safari / Firefox
+  try {
+    await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+    if (window.ZXing && !smartScanState.zxingReader) {
+      smartScanState.zxingReader = new window.ZXing.BrowserMultiFormatReader();
+    }
+    if (smartScanState.zxingReader) {
+      return { type: 'zxing', detector: smartScanState.zxingReader };
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function decodeBarcodeFromSource(sourceEl) {
+  const engine = await ensureBarcodeDetector();
+  if (!engine) return null;
+
+  try {
+    if (engine.type === 'native') {
+      const results = await engine.detector.detect(sourceEl);
+      if (results && results.length > 0 && results[0].rawValue) {
+        return { code: results[0].rawValue.trim(), format: results[0].format || 'barcode' };
+      }
+      return null;
+    }
+
+    if (engine.type === 'zxing') {
+      const canvas = document.getElementById('smartScanCanvas');
+      if (!canvas) return null;
+      const w = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width;
+      const h = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height;
+      if (!w || !h) return null;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(sourceEl, 0, 0, w, h);
+      const img = new Image();
+      img.src = canvas.toDataURL('image/png');
+      await new Promise(res => { img.onload = res; img.onerror = res; });
+      const result = await engine.detector.decodeFromImageElement(img);
+      if (result && typeof result.getText === 'function') {
+        return { code: result.getText().trim(), format: 'zxing' };
+      }
+    }
+  } catch (_) {
+    // No barcode in current frame — expected during live scanning
+  }
+  return null;
+}
+
+async function startLiveBarcodeLoop() {
+  stopLiveBarcodeLoop();
+  const engine = await ensureBarcodeDetector();
+  if (!engine) {
+    setCameraStatusUI('Kamera Aktif • Tekan Pindai', true);
+    return;
+  }
+
+  smartScanState.detectTimer = setInterval(async () => {
+    if (smartScanState.isBusy || smartScanState.mode !== 'barcode' || !smartScanState.stream) return;
+    const video = document.getElementById('smartScanVideo');
+    if (!video || video.readyState < 2) return;
+
+    const hit = await decodeBarcodeFromSource(video);
+    if (!hit || !hit.code) return;
+
+    const now = Date.now();
+    if (hit.code === smartScanState.lastDetectedCode && now - smartScanState.lastDetectedAt < 4000) {
+      return;
+    }
+    smartScanState.lastDetectedCode = hit.code;
+    smartScanState.lastDetectedAt = now;
+    if (navigator.vibrate) navigator.vibrate(60);
+    await lookupScannedBarcode(hit.code);
+  }, 320);
+}
+
+function parseBpomRegistrationCode(rawInput) {
+  const cleaned = String(rawInput || '').trim();
+  const bpomRegex = /(?:BPOM\s*RI\s*)?(MD|ML|TR|TI|SD|SI|NA|P-?IRT)\s*[-:]?\s*([0-9]{6,16})/i;
+  const m = cleaned.match(bpomRegex);
+  if (!m) return null;
+  const prefix = m[1].toUpperCase();
+  const digits = m[2];
+  return prefix.startsWith('P') ? `P-IRT ${digits}` : `BPOM RI ${prefix} ${digits}`;
+}
+
+async function lookupScannedBarcode(rawCode) {
+  const cleaned = String(rawCode || '').trim();
+  if (!cleaned) return false;
+
+  smartScanState.isBusy = true;
+  setScanLoading(true, 'Mencari Data Produk...', `Memeriksa kode ${cleaned} di database BPOM & Open Food Facts`);
+
+  try {
+    // 1. Check if code is a BPOM RI registration number or QR pointing to BPOM
+    const bpomCode = parseBpomRegistrationCode(cleaned);
+    const localDb = window.SWEET_LIMIT_DATA?.barcodeDatabase || {};
+
+    if (bpomCode) {
+      const normalizedDigits = bpomCode.replace(/\D/g, '');
+      const localMatch = Object.values(localDb).find(item => (item.bpomNumber || '').replace(/\D/g, '') === normalizedDigits);
+      if (localMatch) {
+        const prod = buildNormalizedProduct(localMatch);
+        registerScannedProduct(prod);
+        updateScanResultUI(prod);
+        showToast(`Produk BPOM ditemukan: ${prod.name} (${formatSugar(prod.sugarPerServing)} gula).`);
+        return true;
+      }
+
+      // Unknown BPOM number -> allow direct verification at cekbpom.pom.go.id + OCR or manual sugar input
+      openAppDialog({
+        title: `Nomor Izin Terdeteksi: ${bpomCode}`,
+        body: `Nomor registrasi ${bpomCode} berhasil terbaca dari kemasan. Anda dapat memindai tabel Informasi Nilai Gizi di mode Label BPOM untuk membaca kadar gulanya otomatis, atau mencatat manual sekarang.`,
+        confirmLabel: 'Pindai Label Gizi',
+        onConfirm: () => setSmartScanMode('bpom')
+      });
+      return true;
+    }
+
+    // 2. Check local curated Indonesian EAN-13 BPOM database (instant offline match)
+    const numericBarcode = cleaned.replace(/\D/g, '');
+    if (localDb[numericBarcode]) {
+      const prod = buildNormalizedProduct(localDb[numericBarcode]);
+      registerScannedProduct(prod);
+      updateScanResultUI(prod);
+      showToast(`Barcode ${numericBarcode} ditemukan: ${prod.name} (${formatSugar(prod.sugarPerServing)}).`);
+      return true;
+    }
+
+    // 3. Query Open Food Facts API v2 live for any real supermarket barcode worldwide
+    if (numericBarcode.length >= 8) {
+      const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(numericBarcode)}.json?fields=product_name,product_name_id,brands,serving_size,serving_quantity,quantity,image_front_small_url,nutriments,categories,packaging`;
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.status === 1 && json.product) {
+          const p = json.product;
+          const nutr = p.nutriments || {};
+          const servingQty = parseFloat(p.serving_quantity) || 100;
+          let sugarServing = nutr.sugars_serving;
+          if (sugarServing == null && nutr.sugars_100g != null) {
+            sugarServing = (Number(nutr.sugars_100g) * servingQty) / 100;
+          }
+          let kcalServing = nutr['energy-kcal_serving'];
+          if (kcalServing == null && nutr['energy-kcal_100g'] != null) {
+            kcalServing = (Number(nutr['energy-kcal_100g']) * servingQty) / 100;
+          }
+          let sodiumMg = nutr.sodium_serving != null
+            ? Number(nutr.sodium_serving) * 1000
+            : (nutr.sodium_100g != null ? (Number(nutr.sodium_100g) * servingQty * 10) : 0);
+
+          const prodName = p.product_name_id || p.product_name || `Produk Barcode ${numericBarcode}`;
+          const brandPrefix = p.brands ? `${p.brands.split(',')[0].trim()} — ` : '';
+          const fullName = prodName.toLowerCase().includes((p.brands || '').split(',')[0].trim().toLowerCase())
+            ? prodName
+            : `${brandPrefix}${prodName}`;
+
+          const prod = buildNormalizedProduct({
+            id: `off-${numericBarcode}`,
+            barcode: numericBarcode,
+            sourceLabel: 'Live Open Food Facts',
+            imageUrl: p.image_front_small_url || '',
+            name: fullName,
+            categoryName: (p.categories || 'Produk Kemasan').split(',')[0].trim(),
+            servingSize: p.serving_size || p.quantity || `${servingQty} g/ml`,
+            servingDetails: p.serving_size || `Basis ${servingQty} g/ml`,
+            packaging: (p.packaging || 'Kemasan Pabrik').split(',')[0].trim(),
+            sugarPerServing: Number(sugarServing || 0),
+            calories: Number(kcalServing || 0),
+            sodium: Number(sodiumMg || 0)
+          });
+
+          registerScannedProduct(prod);
+          updateScanResultUI(prod);
+          showToast(`Ditemukan via Open Food Facts: ${prod.name} (${formatSugar(prod.sugarPerServing)}).`);
+          return true;
+        }
+      }
+    }
+
+    // 4. Not found in local DB or Open Food Facts -> helpful transition to BPOM Label OCR
+    openAppDialog({
+      title: `Barcode ${cleaned} Belum Terdaftar`,
+      body: 'Produk dengan kode ini belum ada di database publik. Arahkan kamera ke tabel Informasi Nilai Gizi BPOM pada kemasan untuk membaca kadar gula secara otomatis dengan OCR.',
+      confirmLabel: 'Pindai Label BPOM',
+      onConfirm: () => setSmartScanMode('bpom')
+    });
+    return false;
+  } catch (_) {
+    showToast('Koneksi database produk gagal. Gunakan mode Label BPOM (OCR) atau catat manual.', 'warning');
+    return false;
+  } finally {
+    smartScanState.isBusy = false;
+    setScanLoading(false);
+  }
+}
+
+function parseBpomNutritionText(rawText) {
+  const text = String(rawText || '').replace(/\r/g, '\n');
+  const normalized = text.replace(/,/g, '.');
+
+  // Match Indonesian "Gula / Gula Total" or English "Sugars / Total Sugars"
+  const sugarPatterns = [
+    /(?:gula\s*total|total\s*gula|gula|total\s*sugars?|sugars?)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:g|gr|gram)\b/i,
+    /(?:gula|sugars?)\s+(\d+(?:\.\d+)?)\s*(?:g|gr|9)?\b/i
+  ];
+  let sugar = null;
+  for (const rx of sugarPatterns) {
+    const m = normalized.match(rx);
+    if (m) {
+      const val = parseFloat(m[1]);
+      if (!Number.isNaN(val) && val >= 0 && val <= 150) {
+        sugar = Number(val.toFixed(1));
+        break;
+      }
+    }
+  }
+
+  const kcalMatch = normalized.match(/(?:energi\s*total|energi|energy|calories?)\s*[:\-]?\s*(\d{1,4})\s*(?:kkal|kcal|kal)/i);
+  const sodiumMatch = normalized.match(/(?:natrium|garam|sodium)\s*[:\-]?\s*(\d{1,4})\s*mg/i);
+  const servingMatch = normalized.match(/(?:takaran\s*saji|serving\s*size)\s*[:\-]?\s*([0-9.]+\s*(?:ml|g|gram|gr|botol|kotak|sachet|kaleng)[^\n]{0,20})/i);
+  const bpomNumber = parseBpomRegistrationCode(text) || '';
+
+  return {
+    sugar,
+    calories: kcalMatch ? parseInt(kcalMatch[1], 10) : 0,
+    sodium: sodiumMatch ? parseInt(sodiumMatch[1], 10) : 0,
+    servingSize: servingMatch ? servingMatch[1].trim() : '1 sajian (Label BPOM)',
+    bpomNumber,
+    rawText: text.trim()
+  };
+}
+
+async function runBpomOcrOnCanvas(canvas) {
+  smartScanState.isBusy = true;
+  setScanLoading(true, 'Memuat Mesin OCR Label BPOM...', 'Mengunduh modul pembaca teks Informasi Nilai Gizi');
+
+  try {
+    await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    if (!window.Tesseract) throw new Error('Tesseract tidak tersedia');
+
+    setScanLoading(true, 'Membaca Informasi Nilai Gizi...', 'Menganalisis kadar gula, takaran saji & nomor BPOM');
+    const result = await window.Tesseract.recognize(canvas, 'ind+eng', {
+      logger: info => {
+        if (info && info.status === 'recognizing text' && typeof info.progress === 'number') {
+          const pct = Math.round(info.progress * 100);
+          setScanLoading(true, `Membaca Label Gizi (${pct}%)...`, 'Mencari baris Gula Total, Energi & Takaran Saji');
+        }
+      }
+    });
+
+    const parsed = parseBpomNutritionText(result?.data?.text || '');
+    if (parsed.sugar !== null) {
+      const prod = buildNormalizedProduct({
+        id: `ocr-${Date.now()}`,
+        bpomNumber: parsed.bpomNumber,
+        sourceLabel: 'OCR Label Gizi BPOM',
+        name: parsed.bpomNumber ? `Produk Kemasan (${parsed.bpomNumber})` : 'Produk Label Gizi Terpindai',
+        categoryName: 'Hasil OCR Tabel BPOM RI',
+        servingSize: parsed.servingSize,
+        servingDetails: parsed.servingSize,
+        packaging: 'Kemasan BPOM',
+        sugarPerServing: parsed.sugar,
+        calories: parsed.calories,
+        sodium: parsed.sodium
+      });
+      registerScannedProduct(prod);
+      updateScanResultUI(prod);
+      showToast(`Label BPOM terbaca: Gula Total ${formatSugar(prod.sugarPerServing)}.`);
+    } else {
+      // Pre-fill manual log modal if OCR couldn't confidently read sugar digits
+      openAppDialog({
+        title: 'Angka Gula Belum Terbaca Jelas',
+        body: parsed.bpomNumber
+          ? `Nomor ${parsed.bpomNumber} terdeteksi, namun baris "Gula" pada foto kurang jelas. Coba dekatkan kamera pada tabel Informasi Nilai Gizi atau catat nilainya secara manual.`
+          : 'Teks pada foto masih buram atau pencahayaan kurang merata. Dekatkan kamera ke baris "Gula Total" pada tabel BPOM, atau catat manual.',
+        confirmLabel: 'Catat Manual',
+        onConfirm: () => openManualLogModal()
+      });
+    }
+  } catch (_) {
+    showToast('Gagal menjalankan OCR offline. Pastikan terhubung internet atau catat manual.', 'warning');
+  } finally {
+    smartScanState.isBusy = false;
+    setScanLoading(false);
+  }
+}
+
+function captureVideoFrameToCanvas() {
+  const video = document.getElementById('smartScanVideo');
+  const canvas = document.getElementById('smartScanCanvas');
+  if (!video || !canvas || !video.videoWidth || !video.videoHeight) return null;
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function handleSmartScanShutter() {
+  if (smartScanState.mode === 'sample') {
+    triggerScanSimulation();
+    return;
+  }
+
+  // If camera stream isn't running yet, start real camera on tap!
+  if (!smartScanState.stream) {
+    await startSmartScanCamera();
+    return;
+  }
+
+  const canvas = captureVideoFrameToCanvas();
+  if (!canvas) {
+    showToast('Kamera sedang menyiapkan frame. Coba lagi sebentar.', 'warning');
+    return;
+  }
+
+  // Try barcode decode first in both modes
+  const barcodeHit = await decodeBarcodeFromSource(canvas);
+  if (barcodeHit && barcodeHit.code) {
+    if (navigator.vibrate) navigator.vibrate(60);
+    await lookupScannedBarcode(barcodeHit.code);
+    return;
+  }
+
+  if (smartScanState.mode === 'bpom') {
+    await runBpomOcrOnCanvas(canvas);
+  } else {
+    showToast('Barcode belum terdeteksi di frame. Posisikan garis barcode di tengah kotak atau pindah ke mode Label BPOM.', 'warning');
+  }
+}
+
+function triggerPhotoInput() {
+  const input = document.getElementById('scanPhotoInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+async function handleScanPhotoUpload(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+
+  setScanLoading(true, 'Memproses Foto Kemasan...', 'Memeriksa barcode & label Informasi Nilai Gizi');
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = imgUrl;
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+    });
+
+    const canvas = document.getElementById('smartScanCanvas');
+    const maxDim = 1400;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(imgUrl);
+
+    // 1. Try barcode detection on the captured photo first
+    const hit = await decodeBarcodeFromSource(canvas);
+    if (hit && hit.code) {
+      await lookupScannedBarcode(hit.code);
+      return;
+    }
+
+    // 2. Otherwise run real BPOM Nutrition Label OCR on the photo
+    await runBpomOcrOnCanvas(canvas);
+  } catch (_) {
+    setScanLoading(false);
+    showToast('Foto tidak dapat dibaca. Coba pilih foto kemasan lain yang lebih fokus.', 'warning');
+  }
+}
+
+function openBarcodeLookupModal() {
+  setFormError('barcodeLookupError', '', ['barcodeLookupInput']);
+  openModalElement('barcodeLookupModal');
+}
+
+function closeBarcodeLookupModal() {
+  closeModalElement('barcodeLookupModal');
+}
+
+function fillAndLookupBarcode(code) {
+  const input = document.getElementById('barcodeLookupInput');
+  if (input) input.value = code;
+  closeBarcodeLookupModal();
+  lookupScannedBarcode(code);
+}
+
+async function handleBarcodeLookupSubmit(e) {
+  e.preventDefault();
+  const code = (document.getElementById('barcodeLookupInput')?.value || '').trim();
+  setFormError('barcodeLookupError', '', ['barcodeLookupInput']);
+  if (code.length < 6) {
+    setFormError('barcodeLookupError', 'Masukkan minimal 6 karakter kode barcode atau nomor BPOM RI.', ['barcodeLookupInput']);
+    return;
+  }
+  closeBarcodeLookupModal();
+  await lookupScannedBarcode(code);
 }
 
 function triggerScanSimulation() {
   const laser = document.querySelector('.scanner-laser');
-  const overlay = document.getElementById('scanLoadingOverlay');
-  const shutterBtn = document.getElementById('scanShutterBtn');
-
   if (laser) {
     laser.style.animation = 'none';
     void laser.offsetWidth;
     laser.style.animation = 'laserScan 1.1s ease-in-out';
   }
-  if (overlay) overlay.classList.add('active');
-  if (shutterBtn) {
-    shutterBtn.disabled = true;
-    shutterBtn.setAttribute('aria-busy', 'true');
-  }
+  setScanLoading(true, 'Membaca Tabel Informasi Nilai Gizi...', 'Mendeteksi takaran saji & total gula kemasan');
 
   setTimeout(() => {
-    if (overlay) overlay.classList.remove('active');
-    if (shutterBtn) {
-      shutterBtn.disabled = false;
-      shutterBtn.removeAttribute('aria-busy');
-    }
+    setScanLoading(false);
     const prod = appState.currentScannedProduct;
     showToast(`Label gizi terbaca: ${prod ? prod.name : 'Produk'} (${formatSugar(prod ? prod.sugarPerServing : 18.0)} gula).`);
-  }, 800);
-}
-
-function toggleFlashlight() {
-  const vf = document.getElementById('cameraViewfinder');
-  if (vf) {
-    if (vf.style.filter === 'brightness(1.3)') {
-      vf.style.filter = 'none';
-    } else {
-      vf.style.filter = 'brightness(1.3)';
-    }
-  }
+  }, 750);
 }
 
 function viewScannedProductDetail() {
@@ -939,13 +1712,14 @@ function updateBookmarkUI(prodId) {
 
 function getProductHeroMarkup(prod) {
   if (!prod) return '';
-  if (prod.id === 'prod-apple-tea') {
+  if (prod.imageUrl && /^https?:\/\//i.test(prod.imageUrl)) {
+    return `<img src="${escapeHtml(prod.imageUrl)}" alt="${escapeHtml(prod.name)}" class="product-arch-img">`;
+  }
+  if (prod.id === 'prod-apple-tea' || prod.barcode === '8992761111014') {
     return `<img src="assets/product_tea_apple.png" alt="${escapeHtml(prod.name)}" class="product-arch-img">`;
   }
-  if (prod.id === 'prod-jasmine-tea') {
-    return `<img src="assets/icon_tea.png" alt="${escapeHtml(prod.name)}" class="product-arch-img">`;
-  }
-  if (prod.id === 'prod-boba-brown') {
+  const pkg = (prod.packaging || '').toLowerCase();
+  if (prod.id === 'prod-boba-brown' || pkg.includes('cup')) {
     return `
       <div class="product-arch-svg-wrap" role="img" aria-label="Ilustrasi ${escapeHtml(prod.name)}">
         <svg width="78" height="78" viewBox="0 0 64 64" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -957,6 +1731,30 @@ function getProductHeroMarkup(prod) {
           <circle cx="33" cy="51" r="2.5" fill="var(--text-main)"/>
           <circle cx="38" cy="48" r="2.5" fill="var(--text-main)"/>
           <circle cx="31" cy="45" r="2.2" fill="var(--text-main)"/>
+        </svg>
+      </div>
+    `;
+  }
+  if (pkg.includes('kotak') || pkg.includes('tetra') || prod.id === 'prod-jasmine-tea') {
+    return `
+      <div class="product-arch-svg-wrap" role="img" aria-label="Ilustrasi ${escapeHtml(prod.name)}">
+        <svg width="78" height="78" viewBox="0 0 64 64" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 18l4-8h12l4 8" fill="#FFFFFF"/>
+          <rect x="20" y="18" width="24" height="36" rx="4" fill="#FFFFFF"/>
+          <path d="M20 28h24" stroke="var(--primary)"/>
+          <path d="M32 34c-3.5 3.5-5 5.6-5 8a5 5 0 0 0 10 0c0-2.4-1.5-4.5-5-8z" stroke="var(--primary)" fill="var(--primary-soft)"/>
+        </svg>
+      </div>
+    `;
+  }
+  if (pkg.includes('botol') || pkg.includes('pet')) {
+    return `
+      <div class="product-arch-svg-wrap" role="img" aria-label="Ilustrasi ${escapeHtml(prod.name)}">
+        <svg width="78" height="78" viewBox="0 0 64 64" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="27" y="8" width="10" height="5" rx="1.5" fill="var(--primary-soft)" stroke="var(--primary)"/>
+          <path d="M28 13v5l-6 7v26a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4V25l-6-7v-5" fill="#FFFFFF"/>
+          <rect x="22" y="30" width="20" height="14" fill="var(--primary-soft)" stroke="var(--primary)"/>
+          <line x1="27" y1="37" x2="37" y2="37" stroke="var(--primary)"/>
         </svg>
       </div>
     `;
@@ -1018,6 +1816,19 @@ function loadProductAnalysisScreen(prod) {
   setText('prodAnalysisCat', prod.categoryName);
   setText('prodAnalysisTitle', prod.name);
   setText('prodAnalysisServing', `Takaran saji: ${prod.servingSize}`);
+  const bpomRow = document.getElementById('prodBpomRow');
+  const bpomBadge = document.getElementById('prodBpomBadge');
+  if (bpomRow && bpomBadge) {
+    if (prod.bpomNumber) {
+      bpomRow.style.display = 'flex';
+      bpomBadge.innerText = prod.bpomNumber;
+    } else if (prod.barcode) {
+      bpomRow.style.display = 'flex';
+      bpomBadge.innerText = `EAN ${prod.barcode}`;
+    } else {
+      bpomRow.style.display = 'none';
+    }
+  }
   setText('prodPackagingLabel', prod.packaging);
   setText('prodGradeText', prod.grade);
   setText('prodSugarText', `${formatSugar(prod.sugarPerServing)} / sajian`);
@@ -1054,6 +1865,15 @@ function loadProductAnalysisScreen(prod) {
   const pctEl = document.getElementById('prodWarningPercent');
   if (pctEl) {
     pctEl.style.color = isHigh ? 'var(--danger)' : (pct >= 40 ? 'var(--warning)' : 'var(--primary)');
+  }
+  const impactLabelEl = document.getElementById('prodSugarImpactLabel');
+  if (impactLabelEl) {
+    impactLabelEl.style.color = isHigh ? 'var(--danger)' : (pct >= 40 ? 'var(--warning)' : 'var(--primary-dark)');
+  }
+  const warnDescEl = document.getElementById('prodWarningDesc');
+  if (warnDescEl) {
+    warnDescEl.style.background = isHigh ? 'var(--danger-bg)' : (pct >= 40 ? 'var(--warning-bg)' : 'var(--primary-soft)');
+    warnDescEl.style.borderColor = isHigh ? 'var(--danger-border)' : (pct >= 40 ? 'var(--warning-border)' : 'var(--primary-border)');
   }
 
   // Nutrition Table (BPOM label shows grams; total sugar respects global unit with gram ref when needed)
@@ -1767,9 +2587,8 @@ function renderProfileScreen() {
 function renderProfileWatchlist() {
   const container = document.getElementById('profileWatchlistContainer');
   const countBadge = document.getElementById('profileWatchlistCount');
-  const catalog = window.SWEET_LIMIT_DATA?.productsCatalog || [];
   const savedProducts = appState.watchlist
-    .map(id => catalog.find(p => p.id === id))
+    .map(id => findProductById(id))
     .filter(Boolean);
 
   if (countBadge) {
@@ -1809,14 +2628,14 @@ function renderProfileWatchlist() {
 }
 
 function openWatchlistProduct(prodId) {
-  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === prodId);
+  const prod = findProductById(prodId);
   if (!prod) return;
   loadProductAnalysisScreen(prod);
   navigateTo('screen-product-analysis');
 }
 
 function removeFromWatchlist(prodId) {
-  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === prodId);
+  const prod = findProductById(prodId);
   appState.watchlist = appState.watchlist.filter(id => id !== prodId);
   persistState();
   renderProfileWatchlist();
@@ -1949,6 +2768,12 @@ document.addEventListener('DOMContentLoaded', () => {
         closeModalElement(modal.id);
       }
     });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopSmartScanCamera();
+    }
   });
 
   // Restore persisted state & initialize data across all screens
