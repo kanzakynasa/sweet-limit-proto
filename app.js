@@ -81,6 +81,93 @@ let appState = {
   selectedTrendIndex: 2
 };
 
+let lastFocusedElement = null;
+let activeDialogConfirmHandler = null;
+
+function showToast(message, variant = "success") {
+  const container = document.getElementById("appToastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `app-toast ${variant === "warning" ? "toast-warning" : (variant === "danger" ? "toast-danger" : "")}`;
+  toast.innerHTML = `<span>${message}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity 0.2s ease";
+    setTimeout(() => toast.remove(), 220);
+  }, 3000);
+}
+
+function openModalElement(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  lastFocusedElement = document.activeElement;
+  modal.classList.add("active");
+  const focusable = modal.querySelector("input, select, textarea, button:not([style*='display: none'])");
+  if (focusable) focusable.focus();
+}
+
+function closeModalElement(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.classList.remove("active");
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
+}
+
+function openAppDialog({ title = "Informasi", body = "", confirmLabel = "", onConfirm = null } = {}) {
+  const titleEl = document.getElementById("appDialogTitle");
+  const bodyEl = document.getElementById("appDialogBody");
+  const cancelBtn = document.getElementById("appDialogCancelBtn");
+  const confirmBtn = document.getElementById("appDialogConfirmBtn");
+
+  if (titleEl) titleEl.innerText = title;
+  if (bodyEl) bodyEl.innerText = body;
+  activeDialogConfirmHandler = typeof onConfirm === "function" ? onConfirm : null;
+
+  if (confirmBtn && cancelBtn) {
+    if (confirmLabel && activeDialogConfirmHandler) {
+      confirmBtn.innerText = confirmLabel;
+      confirmBtn.style.display = "flex";
+      cancelBtn.innerText = "Batal";
+      confirmBtn.onclick = () => {
+        const cb = activeDialogConfirmHandler;
+        closeAppDialog();
+        if (cb) cb();
+      };
+    } else {
+      confirmBtn.style.display = "none";
+      cancelBtn.innerText = "Tutup";
+      confirmBtn.onclick = null;
+    }
+  }
+
+  openModalElement("appDialogModal");
+}
+
+function closeAppDialog() {
+  activeDialogConfirmHandler = null;
+  closeModalElement("appDialogModal");
+}
+
+function setFormError(errorId, message, inputIds = []) {
+  const errEl = document.getElementById(errorId);
+  if (errEl) {
+    errEl.innerText = message || "";
+    errEl.classList.toggle("visible", Boolean(message));
+  }
+  inputIds.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      if (message) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  });
+}
+
 function recomputeTodayConsumed() {
   const sum = appState.historyItems
     .filter(item => item.dayGroup === "Hari Ini")
@@ -244,9 +331,24 @@ function savePersonalLimitAndGoHome() {
   const ageVal = parseFloat(document.getElementById('inputAge')?.value);
   const weightVal = parseFloat(document.getElementById('inputWeight')?.value);
   const heightVal = parseFloat(document.getElementById('inputHeight')?.value);
-  if (!Number.isNaN(ageVal) && ageVal > 0) appState.user.age = ageVal;
-  if (!Number.isNaN(weightVal) && weightVal > 0) appState.user.weight = weightVal;
-  if (!Number.isNaN(heightVal) && heightVal > 0) appState.user.height = heightVal;
+
+  if (Number.isNaN(ageVal) || ageVal < 10 || ageVal > 120) {
+    setFormError('limitFormError', 'Masukkan usia yang valid antara 10 hingga 120 tahun.', ['inputAge']);
+    return;
+  }
+  if (Number.isNaN(weightVal) || weightVal < 25 || weightVal > 250) {
+    setFormError('limitFormError', 'Masukkan berat badan yang valid antara 25 hingga 250 kg.', ['inputWeight']);
+    return;
+  }
+  if (Number.isNaN(heightVal) || heightVal < 100 || heightVal > 230) {
+    setFormError('limitFormError', 'Masukkan tinggi badan yang valid antara 100 hingga 230 cm.', ['inputHeight']);
+    return;
+  }
+  setFormError('limitFormError', '', ['inputAge', 'inputWeight', 'inputHeight']);
+
+  appState.user.age = ageVal;
+  appState.user.weight = weightVal;
+  appState.user.height = heightVal;
 
   const limit = appState.user.calculatedLimit || 30.0;
   appState.user.dailyTarget = limit;
@@ -267,31 +369,60 @@ function savePersonalLimitAndGoHome() {
   updateCalculatorSimulation();
   renderHistoryScreen();
   renderTrendsScreen();
+  showToast(`Target batas gula harian diperbarui menjadi ${limit.toFixed(1)} g.`);
   navigateTo('screen-home');
 }
 
 function handleSocialAuth(provider) {
-  // Direct authentication into Home dashboard
+  const label = provider === 'apple' ? 'Apple ID' : 'Google';
   renderHomeDashboard();
+  showToast(`Masuk dengan ${label} berhasil.`);
   navigateTo('screen-home');
 }
 
 function handleAuthSubmit(e) {
   e.preventDefault();
+  const email = (document.getElementById('authEmail')?.value || '').trim();
+  const password = document.getElementById('authPassword')?.value || '';
+  const fullName = (document.getElementById('authFullName')?.value || '').trim();
+
+  setFormError('authFormError', '', ['authFullName', 'authEmail', 'authPassword']);
+
+  if (appState.authMode === 'register' && fullName.length < 2) {
+    setFormError('authFormError', 'Masukkan nama lengkap minimal 2 karakter.', ['authFullName']);
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFormError('authFormError', 'Masukkan alamat email yang valid.', ['authEmail']);
+    return;
+  }
+  if (password.length < 6) {
+    setFormError('authFormError', 'Kata sandi harus terdiri dari minimal 6 karakter.', ['authPassword']);
+    return;
+  }
+
   if (appState.authMode === 'register') {
-    const fullName = (document.getElementById('authFullName')?.value || '').trim();
-    if (fullName) appState.user.name = fullName;
+    appState.user.name = fullName;
+    showToast(`Akun ${fullName} dibuat. Lanjutkan atur target gula harian.`);
     navigateTo('screen-limit-settings');
     return;
   }
+
   renderHomeDashboard();
+  showToast('Berhasil masuk ke SweetLimits.');
   navigateTo('screen-home');
 }
 
 function handleLogout() {
-  if (confirm("Apakah Anda yakin ingin keluar dari akun?")) {
-    navigateTo('screen-auth');
-  }
+  openAppDialog({
+    title: 'Keluar dari Akun',
+    body: 'Apakah Anda yakin ingin keluar dari sesi SweetLimits saat ini?',
+    confirmLabel: 'Keluar',
+    onConfirm: () => {
+      showToast('Anda telah keluar dari akun.');
+      navigateTo('screen-auth');
+    }
+  });
 }
 
 // ============================================================
@@ -302,11 +433,11 @@ function selectGender(gender) {
   const btnMale = document.getElementById('btnGenderMale');
   const btnFemale = document.getElementById('btnGenderFemale');
   if (gender === 'pria') {
-    btnMale.classList.add('active');
-    btnFemale.classList.remove('active');
+    if (btnMale) { btnMale.classList.add('active'); btnMale.setAttribute('aria-pressed', 'true'); }
+    if (btnFemale) { btnFemale.classList.remove('active'); btnFemale.setAttribute('aria-pressed', 'false'); }
   } else {
-    btnFemale.classList.add('active');
-    btnMale.classList.remove('active');
+    if (btnFemale) { btnFemale.classList.add('active'); btnFemale.setAttribute('aria-pressed', 'true'); }
+    if (btnMale) { btnMale.classList.remove('active'); btnMale.setAttribute('aria-pressed', 'false'); }
   }
   calculatePersonalLimit();
 }
@@ -316,8 +447,9 @@ function selectActivity(level) {
   ['sedentari', 'ringan', 'sedang', 'aktif'].forEach(act => {
     const el = document.getElementById(`act-${act}`);
     if (el) {
-      if (act === level) el.classList.add('active');
-      else el.classList.remove('active');
+      const isSelected = act === level;
+      el.classList.toggle('active', isSelected);
+      el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     }
   });
   calculatePersonalLimit();
@@ -468,11 +600,23 @@ function renderHomeDashboard() {
 
   updateHomeNotifDot();
 
-  // Render Today's Log
+  // Render Today's Log (with proper empty state / R-27)
   const container = document.getElementById('homeRecentLogsContainer');
   if (container) {
     const todayLogs = appState.historyItems.filter(item => item.dayGroup === 'Hari Ini');
-    container.innerHTML = todayLogs.map(item => {
+    if (todayLogs.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state-box" role="status">
+          <div class="empty-state-title">Belum ada catatan konsumsi hari ini</div>
+          <p class="empty-state-desc">Pindai label kemasan atau catat minuman/makanan Anda untuk memantau kuota gula harian.</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-primary" onclick="navigateTo('screen-smartscan')">Pindai Label</button>
+            <button type="button" class="btn-secondary" onclick="openManualLogModal()">Catat Manual</button>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = todayLogs.map(item => {
       const iconHtml = getFigmaProductIconHtml(item.name, item.category);
       let badgeBg = '#D1FAE5';
       let badgeColor = '#065F46';
@@ -513,7 +657,8 @@ function renderHomeDashboard() {
           </div>
         </div>
       `;
-    }).join('');
+      }).join('');
+    }
   }
 }
 
@@ -550,13 +695,28 @@ function switchScanSample(productId) {
 
 function triggerScanSimulation() {
   const laser = document.querySelector('.scanner-laser');
+  const overlay = document.getElementById('scanLoadingOverlay');
+  const shutterBtn = document.getElementById('scanShutterBtn');
+
   if (laser) {
     laser.style.animation = 'none';
     void laser.offsetWidth;
-    laser.style.animation = 'laserScan 1.2s ease-in-out';
+    laser.style.animation = 'laserScan 1.1s ease-in-out';
   }
+  if (overlay) overlay.classList.add('active');
+  if (shutterBtn) {
+    shutterBtn.disabled = true;
+    shutterBtn.setAttribute('aria-busy', 'true');
+  }
+
   setTimeout(() => {
-    alert("SmartScan berhasil mengenali tabel nutrisi BPOM kemasan!");
+    if (overlay) overlay.classList.remove('active');
+    if (shutterBtn) {
+      shutterBtn.disabled = false;
+      shutterBtn.removeAttribute('aria-busy');
+    }
+    const prod = appState.currentScannedProduct;
+    showToast(`Label gizi terbaca: ${prod ? prod.name : 'Produk'} (${prod ? prod.sugarPerServing.toFixed(1) : '18.0'}g gula).`);
   }, 800);
 }
 
@@ -603,8 +763,10 @@ function bookmarkProduct() {
   const idx = appState.watchlist.indexOf(prod.id);
   if (idx >= 0) {
     appState.watchlist.splice(idx, 1);
+    showToast(`"${prod.name}" dihapus dari daftar pantauan.`);
   } else {
     appState.watchlist.push(prod.id);
+    showToast(`"${prod.name}" disimpan ke daftar pantauan.`);
   }
   updateBookmarkUI(prod.id);
 }
@@ -726,7 +888,7 @@ function addCurrentProductToTodayLog() {
   renderHomeDashboard();
   renderProfileScreen();
   updateCalculatorSimulation();
-  alert(`Berhasil menambahkan "${prod.name}" (+${prod.sugarPerServing}g gula) ke catatan hari ini.`);
+  showToast(`"${prod.name}" (+${prod.sugarPerServing.toFixed(1)}g gula) ditambahkan ke catatan hari ini.`);
   navigateTo('screen-home');
 }
 
@@ -873,7 +1035,7 @@ function logCalculatorResult() {
   renderHomeDashboard();
   renderProfileScreen();
   updateCalculatorSimulation();
-  alert(`Berhasil mencatat "${newLog.name}" (+${sugar}g) ke riwayat konsumsi.`);
+  showToast(`"${newLog.name}" (+${sugar.toFixed(1)}g gula) dicatat ke riwayat konsumsi.`);
   navigateTo('screen-history');
 }
 
@@ -909,6 +1071,15 @@ function filterHistoryLogs() {
   renderHistoryScreen();
 }
 
+function resetHistoryFilters() {
+  appState.activeCategoryFilter = 'all';
+  appState.activeTimeFilter = 'month';
+  const searchEl = document.getElementById('historySearchInput');
+  if (searchEl) searchEl.value = '';
+  document.querySelectorAll('.cat-pill').forEach((p, idx) => p.classList.toggle('active', idx === 0));
+  filterHistoryByTime('month');
+}
+
 function renderHistoryScreen() {
   // Reconcile weekly summary card from weeklyTrend & live daily target
   const target = appState.todayStats.target || 30.0;
@@ -918,6 +1089,7 @@ function renderHistoryScreen() {
   const safeDaysCount = weeklyData.filter(d => d.sugar <= target).length;
   const weeklyBudget = target * weeklyData.length;
   const weeklyPct = Math.min(100, Math.round((weeklyTotal / weeklyBudget) * 100));
+  const pctBelowTarget = Math.round(((target - weeklyAvg) / target) * 100);
 
   const wTotalEl = document.getElementById('historyWeeklyTotal');
   const wAvgEl = document.getElementById('historyWeeklyAvg');
@@ -925,6 +1097,7 @@ function renderHistoryScreen() {
   const wProgEl = document.getElementById('historyWeeklyProgress');
   const wStatusEl = document.getElementById('historyWeeklyStatusBadge');
   const wDaysEl = document.getElementById('historyWeeklyDays');
+  const insightEl = document.getElementById('historyInsightBanner');
 
   if (wTotalEl) wTotalEl.innerText = weeklyTotal.toFixed(1);
   if (wAvgEl) wAvgEl.innerText = `${weeklyAvg.toFixed(1)} g / hari`;
@@ -939,6 +1112,11 @@ function renderHistoryScreen() {
       const over = d.sugar > target;
       return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}">${d.day}<br><small>${d.sugar}g</small></div>`;
     }).join('');
+  }
+  if (insightEl) {
+    insightEl.innerText = pctBelowTarget >= 0
+      ? `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) berada ${pctBelowTarget}% di bawah batas harian ${target.toFixed(1)} g.`
+      : `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) melampaui batas harian ${target.toFixed(1)} g sebesar ${Math.abs(pctBelowTarget)}%.`;
   }
 
   const container = document.getElementById('historyLogsListContainer');
@@ -966,7 +1144,16 @@ function renderHistoryScreen() {
   });
 
   if (Object.keys(groups).length === 0) {
-    container.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 12px;">Tidak ada riwayat produk yang cocok.</div>`;
+    container.innerHTML = `
+      <div class="empty-state-box" role="status">
+        <div class="empty-state-title">Tidak ada catatan yang cocok</div>
+        <p class="empty-state-desc">Ubah kata kunci pencarian, kategori, atau rentang waktu untuk melihat riwayat konsumsi Anda.</p>
+        <div class="empty-state-actions">
+          <button type="button" class="btn-secondary" onclick="resetHistoryFilters()">Reset Filter</button>
+          <button type="button" class="btn-primary" onclick="openManualLogModal()">Catat Manual</button>
+        </div>
+      </div>
+    `;
     return;
   }
 
@@ -1155,7 +1342,15 @@ function renderNotificationsScreen() {
 
   const notifContainer = document.getElementById('notificationsListContainer');
   if (notifContainer) {
-    notifContainer.innerHTML = appState.notifications.map(n => {
+    if (appState.notifications.length === 0) {
+      notifContainer.innerHTML = `
+        <div class="empty-state-box" role="status">
+          <div class="empty-state-title">Tidak ada notifikasi baru</div>
+          <p class="empty-state-desc">Pengingat asupan dan ringkasan harian Anda akan muncul di sini sesuai jadwal aktif.</p>
+        </div>
+      `;
+    } else {
+      notifContainer.innerHTML = appState.notifications.map(n => {
       const svgIcon = getNotifSvgIcon(n.title, n.tag);
       let borderLeft = "3px solid #D97706";
       if (n.title.includes("Camilan") || n.tag === "Kamera" || n.title.includes("Pencapaian") || n.tag === "Disiplin Sehat") {
@@ -1181,7 +1376,8 @@ function renderNotificationsScreen() {
           </div>
         </div>
       `;
-    }).join('');
+      }).join('');
+    }
   }
 
   const schContainer = document.getElementById('schedulesListContainer');
@@ -1293,19 +1489,30 @@ function cycleMeasuringUnit() {
 // 13. MODALS (MANUAL LOG, REMINDER, FIGMA COMPARE)
 // ============================================================
 function openManualLogModal() {
-  document.getElementById('manualLogModal').classList.add('active');
+  setFormError('manualLogError', '', ['manualLogName', 'manualLogSugar']);
+  openModalElement('manualLogModal');
 }
 
 function closeManualLogModal() {
-  document.getElementById('manualLogModal').classList.remove('active');
+  closeModalElement('manualLogModal');
 }
 
 function handleManualLogSubmit(e) {
   e.preventDefault();
-  const name = document.getElementById('manualLogName').value;
-  const sugar = parseFloat(document.getElementById('manualLogSugar').value);
-  const cat = document.getElementById('manualLogCategory').value;
-  const time = document.getElementById('manualLogTime').value || "Baru Saja";
+  const name = (document.getElementById('manualLogName')?.value || '').trim();
+  const sugar = parseFloat(document.getElementById('manualLogSugar')?.value);
+  const cat = document.getElementById('manualLogCategory')?.value || 'minuman';
+  const time = (document.getElementById('manualLogTime')?.value || '').trim() || "Baru Saja";
+
+  setFormError('manualLogError', '', ['manualLogName', 'manualLogSugar']);
+  if (name.length < 2) {
+    setFormError('manualLogError', 'Masukkan nama makanan atau minuman minimal 2 karakter.', ['manualLogName']);
+    return;
+  }
+  if (Number.isNaN(sugar) || sugar < 0 || sugar > 200) {
+    setFormError('manualLogError', 'Masukkan kadar gula antara 0 hingga 200 gram.', ['manualLogSugar']);
+    return;
+  }
 
   const newLog = {
     id: `log-${Date.now()}`,
@@ -1315,35 +1522,48 @@ function handleManualLogSubmit(e) {
     date: "2024-05-24",
     dayGroup: "Hari Ini",
     category: cat,
-    sugar: sugar,
+    sugar: Number(sugar.toFixed(1)),
     serving: "1 porsi",
     level: sugar > 20 ? "Tinggi" : (sugar > 10 ? "Sedang" : "Rendah"),
-    color: sugar > 20 ? "#EF4444" : (sugar > 10 ? "#F59E0B" : "#10B981")
+    color: sugar > 20 ? "#DC2626" : (sugar > 10 ? "#D97706" : "#059669")
   };
 
   appState.historyItems.unshift(newLog);
   recomputeTodayConsumed();
 
+  const form = document.getElementById('manualLogForm');
+  if (form) form.reset();
   closeManualLogModal();
   renderHomeDashboard();
   renderProfileScreen();
   updateCalculatorSimulation();
-  alert(`Berhasil mencatat "${name}" (${sugar}g) ke hari ini.`);
+  showToast(`"${name}" (+${newLog.sugar.toFixed(1)}g gula) dicatat ke hari ini.`);
   navigateTo('screen-home');
 }
 
 function openAddReminderModal() {
-  document.getElementById('addReminderModal').classList.add('active');
+  setFormError('addReminderError', '', ['reminderTitle', 'reminderTime']);
+  openModalElement('addReminderModal');
 }
 
 function closeAddReminderModal() {
-  document.getElementById('addReminderModal').classList.remove('active');
+  closeModalElement('addReminderModal');
 }
 
 function handleAddReminderSubmit(e) {
   e.preventDefault();
-  const title = document.getElementById('reminderTitle').value;
-  const time = document.getElementById('reminderTime').value;
+  const title = (document.getElementById('reminderTitle')?.value || '').trim();
+  const time = (document.getElementById('reminderTime')?.value || '').trim();
+
+  setFormError('addReminderError', '', ['reminderTitle', 'reminderTime']);
+  if (title.length < 2) {
+    setFormError('addReminderError', 'Masukkan judul pengingat minimal 2 karakter.', ['reminderTitle']);
+    return;
+  }
+  if (!time) {
+    setFormError('addReminderError', 'Pilih waktu pengingat yang valid.', ['reminderTime']);
+    return;
+  }
 
   appState.schedules.push({
     id: `sch-${Date.now()}`,
@@ -1352,17 +1572,20 @@ function handleAddReminderSubmit(e) {
     active: true
   });
 
+  const form = document.getElementById('addReminderForm');
+  if (form) form.reset();
   closeAddReminderModal();
   renderNotificationsScreen();
-  alert(`Jadwal pengingat "${title}" pada ${time} WIB berhasil diaktifkan!`);
+  renderProfileScreen();
+  showToast(`Pengingat "${title}" (${time} WIB) diaktifkan.`);
 }
 
 function openFigmaCompareModal() {
-  document.getElementById('figmaCompareModal').classList.add('active');
+  openModalElement('figmaCompareModal');
 }
 
 function closeFigmaCompareModal() {
-  document.getElementById('figmaCompareModal').classList.remove('active');
+  closeModalElement('figmaCompareModal');
 }
 
 function updateFigmaCompareImage(screenKey) {
@@ -1378,6 +1601,23 @@ function updateFigmaCompareImage(screenKey) {
 document.addEventListener('DOMContentLoaded', () => {
   updateLiveClock();
   setInterval(updateLiveClock, 30000);
+
+  // Keyboard Escape & backdrop click close for all modals (WCAG / R-32)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+        closeModalElement(modal.id);
+      });
+    }
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModalElement(modal.id);
+      }
+    });
+  });
 
   // Initialize data across all screens
   recomputeTodayConsumed();

@@ -1473,6 +1473,11 @@ input:checked + .toggle-track:before {
   transform: translateX(18px);
 }
 
+.toggle-switch-ios input:focus-visible + .toggle-track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .setting-list-row {
   display: flex;
   justify-content: space-between;
@@ -2079,10 +2084,25 @@ button:not(:disabled):active,
   transition-duration: var(--duration-tactile) !important;
 }
 
-/* 3. Accessible Minimum 44px Touch Targets */
-.header-icon-btn {
-  min-width: 40px;
-  min-height: 40px;
+/* 3. Accessible Minimum 44px Touch Targets (WCAG 2.1 AA / R-03) */
+.header-icon-btn,
+.header-avatar-btn,
+.stepper-btn,
+.modal-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.modal-close-btn {
+  width: 44px;
+  height: 44px;
+  top: 12px;
+  right: 12px;
+}
+
+.stepper-btn {
+  width: 44px;
+  height: 44px;
 }
 
 .nav5-item {
@@ -2093,6 +2113,183 @@ button:not(:disabled):active,
 .gender-pill-btn,
 .auth-pill-input {
   min-height: 48px;
+}
+
+/* Native button resets for semantic interactive rows & cards */
+button.text-link-btn,
+button.section-link {
+  background: none;
+  border: none;
+  padding: 6px 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.card-action-btn {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  appearance: none;
+}
+
+button.profile-menu-row {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #F1F5F9;
+  text-align: left;
+  font-family: inherit;
+  min-height: 56px;
+}
+
+button.profile-menu-row:last-child {
+  border-bottom: none;
+}
+
+button.activity-tile {
+  width: 100%;
+  font-family: inherit;
+}
+
+/* Inline Form Validation & Error States */
+.form-error-msg {
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 6px;
+  line-height: 1.4;
+  display: none;
+}
+
+.form-error-msg.visible {
+  display: block;
+}
+
+.form-input[aria-invalid="true"],
+.auth-pill-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* Empty State Component */
+.empty-state-box {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 24px 16px;
+  text-align: center;
+  margin: 8px 0 12px;
+}
+
+.empty-state-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.empty-state-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.empty-state-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empty-state-actions .btn-primary,
+.empty-state-actions .btn-secondary {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* SmartScan Loading Overlay */
+.scan-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 35;
+  padding: 16px;
+  text-align: center;
+}
+
+.scan-loading-overlay.active {
+  display: flex;
+}
+
+.scan-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #34D399;
+  border-radius: 50%;
+  animation: spinRing 0.8s linear infinite;
+}
+
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+
+/* Accessible In-App Toast Feedback */
+.app-toast-container {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  width: min(372px, calc(100vw - 32px));
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.app-toast {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-dock);
+  pointer-events: auto;
+  border-left: 3px solid var(--primary);
+}
+
+.app-toast.toast-warning {
+  border-left-color: var(--warning);
+}
+
+.app-toast.toast-danger {
+  border-left-color: var(--danger);
+}
+
+.app-dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.app-dialog-actions button {
+  flex: 1;
+  min-height: 44px;
 }
 
 /* 4. Smooth Screen Transitions */

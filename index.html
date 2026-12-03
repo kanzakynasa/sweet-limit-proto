@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>SweetLimits - Panduan Nutrisi & Batas Gula Cerdas</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -82,7 +82,7 @@
                 </div>
                 <span class="screen-header-brand" style="font-size: 18px; color: var(--primary);">SweetLimits</span>
               </div>
-              <button style="background: none; border: none; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer;" onclick="navigateTo('screen-auth')">
+              <button type="button" class="text-link-btn" style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);" onclick="navigateTo('screen-auth')">
                 Lewati
               </button>
             </div>
@@ -145,7 +145,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
               <div style="text-align: center; font-size: 12.5px; color: var(--text-muted);">
-                Sudah punya akun? <strong style="color: var(--primary); cursor: pointer;" onclick="navigateTo('screen-auth')">Masuk</strong>
+                Sudah punya akun? <button type="button" class="text-link-btn" style="color: var(--primary-dark); font-weight: 700; font-size: 12.5px;" onclick="navigateTo('screen-auth')">Masuk</button>
               </div>
             </div>
           </section>
@@ -160,7 +160,7 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <span class="screen-header-brand" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #00A86B;">SweetLimits</span>
-                <button class="header-icon-btn" onclick="alert('Pusat Bantuan Akun SweetLimits')" aria-label="Bantuan">
+                <button type="button" class="header-icon-btn" onclick="openAppDialog({ title: 'Bantuan Akun SweetLimits', body: 'Masuk dengan akun uji yang sudah terisi atau pilih Daftar Akun Baru untuk mengatur target batas gula personal.' })" aria-label="Bantuan">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 </button>
               </div>
@@ -186,7 +186,7 @@
               </div>
 
               <!-- Login / Register Form -->
-              <form onsubmit="handleAuthSubmit(event)">
+              <form id="authForm" onsubmit="handleAuthSubmit(event)" novalidate>
                 <div class="form-group" id="authNameGroup" style="margin-bottom: 14px; display: none;">
                   <label class="form-label" for="authFullName">Nama Lengkap</label>
                   <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
@@ -208,24 +208,26 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 14px;">
-                  <label class="form-label">Kata Sandi</label>
+                  <label class="form-label" for="authPassword">Kata Sandi</label>
                   <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
                     <span style="position: absolute; left: 16px; color: var(--text-muted); pointer-events: none;">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </span>
                     <input type="password" class="auth-pill-input" id="authPassword" value="secret1234" required>
-                    <button type="button" style="position: absolute; right: 16px; background: none; border: none; cursor: pointer; color: var(--text-muted);" onclick="togglePasswordVisibility()" aria-label="Tampilkan kata sandi">
+                    <button type="button" style="position: absolute; right: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--text-muted);" onclick="togglePasswordVisibility()" aria-label="Tampilkan kata sandi">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                   </div>
                 </div>
 
+                <div id="authFormError" class="form-error-msg" role="alert"></div>
+
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 12px;">
                   <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-body); font-weight: 500;">
-                    <input type="checkbox" checked style="accent-color: #00A86B; width: 16px; height: 16px;">
+                    <input type="checkbox" checked style="accent-color: #059669; width: 18px; height: 18px;">
                     <span>Ingat Saya</span>
                   </label>
-                  <a href="#" style="color: #00A86B; text-decoration: none; font-weight: 700;" onclick="alert('Instruksi reset kata sandi telah dikirim ke email!'); return false;">Lupa Kata Sandi?</a>
+                  <button type="button" class="text-link-btn" style="color: var(--primary-dark); font-weight: 700; font-size: 12px;" onclick="showToast('Tautan pengaturan ulang kata sandi disimulasikan terkirim ke email Anda.')">Lupa Kata Sandi?</button>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="margin-bottom: 14px; width: 100%; height: 50px; border-radius: 25px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(0, 168, 107, 0.25);">
@@ -253,24 +255,24 @@
                 </button>
               </div>
 
-              <!-- Standards Compliance Note -->
+              <!-- Standards Reference Note (Honest Copy / R-36) -->
               <div class="auth-security-box">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; color: #00A86B; flex-shrink: 0;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; color: #059669; flex-shrink: 0;">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-body); line-height: 1.4;">
-                  <strong style="color: var(--text-main); display: block; font-size: 12px;">Pemberitahuan Gula Terstandarisasi</strong>
-                  Sinkronisasi data nutrisi instan dengan akurasi klinis Kemenkes RI.
+                  <strong style="color: var(--text-main); display: block; font-size: 12px;">Acuan Batas Gula Kemenkes RI & WHO</strong>
+                  Batas gula harian mengacu pada pedoman Kemenkes RI (maks. 50g/hari) dan rekomendasi batas personal WHO.
                 </div>
               </div>
 
-              <!-- Medical Encryption Footer -->
-              <div style="font-size: 10.5px; color: var(--text-muted); text-align: center; margin-top: 10px; line-height: 1.45;">
-                <div style="display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 700; color: #64748B; letter-spacing: 0.5px; margin-bottom: 2px;">
+              <!-- Local Prototype Privacy Note -->
+              <div style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 10px; line-height: 1.45;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 600; color: #475569; margin-bottom: 2px;">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <span>ENKRIPSI MEDIS 256-BIT</span>
+                  <span>Penyimpanan Lokal di Perangkat</span>
                 </div>
-                Data konsumsi dan profil metabolisme Anda tersimpan aman dan tidak pernah dibagikan kepada pihak ketiga.
+                Pada prototipe ini, catatan asupan dan profil Anda hanya diproses secara lokal di sesi browser ini.
               </div>
             </section>
 
@@ -284,7 +286,7 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <div class="screen-header-center">Atur Profil & Target</div>
-                <button class="header-icon-btn" onclick="alert('Panduan algoritme personalisasi batas konsumsi gula WHO & Kemenkes RI')" aria-label="Bantuan">
+                <button type="button" class="header-icon-btn" onclick="openAppDialog({ title: 'Algoritme Batas Gula Personal', body: 'Target dihitung dari standar batas gula tambahan harian WHO dan Kemenkes RI (maks. 50g/hari), disesuaikan dengan usia, jenis kelamin, IMT, aktivitas fisik, serta fokus kesehatan Anda.' })" aria-label="Bantuan">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 </button>
               </div>
@@ -307,24 +309,24 @@
               <!-- Biometric Data Card -->
               <div class="card-clean" style="margin-bottom: 12px;">
                 <div class="form-group" style="margin-bottom: 12px;">
-                  <label class="form-label">Usia (Tahun)</label>
+                  <label class="form-label" for="inputAge">Usia (Tahun)</label>
                   <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
                     <span style="position: absolute; left: 14px; color: var(--text-muted);">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     </span>
-                    <input type="number" class="form-input" id="inputAge" value="28" style="padding-left: 42px; font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
+                    <input type="number" min="10" max="120" class="form-input" id="inputAge" value="28" style="padding-left: 42px; font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
                     <span style="position: absolute; right: 16px; font-size: 12px; color: var(--text-muted); font-weight: 500;">tahun</span>
                   </div>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 14px;">
-                  <label class="form-label">Jenis Kelamin</label>
+                  <span class="form-label">Jenis Kelamin</span>
                   <div class="gender-pills-row">
-                    <button type="button" class="gender-pill-btn active" id="btnGenderMale" onclick="selectGender('pria')">
+                    <button type="button" class="gender-pill-btn active" id="btnGenderMale" aria-pressed="true" onclick="selectGender('pria')">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="14" r="5"/><line x1="19" y1="5" x2="13.6" y2="10.4"/><polyline points="19 10 19 5 14 5"/></svg>
                       <span>Pria</span>
                     </button>
-                    <button type="button" class="gender-pill-btn" id="btnGenderFemale" onclick="selectGender('wanita')">
+                    <button type="button" class="gender-pill-btn" id="btnGenderFemale" aria-pressed="false" onclick="selectGender('wanita')">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
                       <span>Wanita</span>
                     </button>
@@ -333,20 +335,22 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
                   <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Berat Badan</label>
+                    <label class="form-label" for="inputWeight">Berat Badan</label>
                     <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
-                      <input type="number" class="form-input" id="inputWeight" value="64" style="font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
+                      <input type="number" min="25" max="250" class="form-input" id="inputWeight" value="64" style="font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
                       <span style="position: absolute; right: 14px; font-size: 12px; color: var(--text-muted); font-weight: 500;">kg</span>
                     </div>
                   </div>
                   <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">Tinggi Badan</label>
+                    <label class="form-label" for="inputHeight">Tinggi Badan</label>
                     <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
-                      <input type="number" class="form-input" id="inputHeight" value="172" style="font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
+                      <input type="number" min="100" max="230" class="form-input" id="inputHeight" value="172" style="font-size: 14px; font-weight: 600;" oninput="calculatePersonalLimit()">
                       <span style="position: absolute; right: 14px; font-size: 12px; color: var(--text-muted); font-weight: 500;">cm</span>
                     </div>
                   </div>
                 </div>
+
+                <div id="limitFormError" class="form-error-msg" role="alert" style="margin-bottom: 10px;"></div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-light); font-size: 12px;">
                   <span style="color: var(--text-body); font-weight: 500;">Indeks Massa Tubuh (IMT):</span>
@@ -361,34 +365,34 @@
                   <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Rutinitas Harian</span>
                 </div>
                 <div class="activity-cards-grid">
-                  <div class="activity-tile" id="act-sedentari" onclick="selectActivity('sedentari')">
+                  <button type="button" class="activity-tile" id="act-sedentari" aria-pressed="false" onclick="selectActivity('sedentari')">
                     <div class="activity-tile-icon">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0z"/><line x1="5" y1="18" x2="5" y2="21"/><line x1="19" y1="18" x2="19" y2="21"/></svg>
                     </div>
                     <strong class="activity-tile-title">Sedentari</strong>
                     <span class="activity-tile-desc">Banyak duduk / minim gerak</span>
-                  </div>
-                  <div class="activity-tile active" id="act-sedang" onclick="selectActivity('sedang')">
+                  </button>
+                  <button type="button" class="activity-tile active" id="act-sedang" aria-pressed="true" onclick="selectActivity('sedang')">
                     <div class="activity-tile-icon">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M10 22l3-7 3-3-2-4-4 2v5"/><path d="M14 15l2 7"/></svg>
                     </div>
                     <strong class="activity-tile-title">Sedang</strong>
                     <span class="activity-tile-desc">Olahraga 3-5 hari/minggu</span>
-                  </div>
-                  <div class="activity-tile" id="act-ringan" onclick="selectActivity('ringan')">
+                  </button>
+                  <button type="button" class="activity-tile" id="act-ringan" aria-pressed="false" onclick="selectActivity('ringan')">
                     <div class="activity-tile-icon">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M12 7v7l4 3"/><path d="M8 12l4-2"/><path d="M10 18l2 4 4-2"/></svg>
                     </div>
                     <strong class="activity-tile-title">Ringan</strong>
                     <span class="activity-tile-desc">Jalan santai 1-2 hari/minggu</span>
-                  </div>
-                  <div class="activity-tile" id="act-aktif" onclick="selectActivity('aktif')">
+                  </button>
+                  <button type="button" class="activity-tile" id="act-aktif" aria-pressed="false" onclick="selectActivity('aktif')">
                     <div class="activity-tile-icon">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M7 10l5-2 3 3 5-1"/><path d="M11 14l-3 8"/><path d="M14 12l3 5 4 1"/></svg>
                     </div>
                     <strong class="activity-tile-title">Aktif</strong>
                     <span class="activity-tile-desc">Fisik berat / atletik harian</span>
-                  </div>
+                  </button>
                 </div>
               </div>
 
@@ -540,49 +544,49 @@
               </div>
             </div>
 
-                        <!-- Health Insight & Edukasi Diabetes (Crafted by Designer - Anti-Slop) -->
+            <!-- Health Insight & Edukasi Diabetes -->
             <div class="section-header" style="margin-top: 14px; margin-bottom: 8px;">
-              <span class="section-title" style="font-family: var(--font-heading); font-size: 15px; font-weight: 800; color: #0F172A;">Edukasi & Info Diabetes</span>
-              <a class="section-link" style="color: #00A86B; font-weight: 700; font-size: 12px; cursor: pointer;" onclick="alert('Panduan Gizi Resmi Kemenkes RI: Maksimal konsumsi gula harian orang dewasa adalah 50 gram (4 sendok makan).')">Lihat Semua</a>
+              <h2 class="section-title" style="font-family: var(--font-heading); font-size: 15px; font-weight: 800; color: #0F172A;">Edukasi & Info Diabetes</h2>
+              <button type="button" class="section-link" style="color: var(--primary-dark); font-weight: 700; font-size: 12px;" onclick="openAppDialog({ title: 'Panduan Gula Harian Kemenkes RI', body: 'Kementerian Kesehatan RI menetapkan anjuran konsumsi gula maksimal 50 gram (setara 4 sendok makan) per orang per hari untuk mencegah risiko penyakit tidak menular seperti diabetes tipe 2.' })">Lihat Ringkasan</button>
             </div>
 
             <!-- Featured Editorial Health Card -->
-            <div class="health-insight-card" style="background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%); border: 1px solid #BBF7D0; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0, 168, 107, 0.04); cursor: pointer;" onclick="alert('Edukasi Kemenkes RI: Mengurangi 1 minuman manis per hari menurunkan risiko lonjakan gula darah dan pradiabetes hingga 25%.')">
+            <button type="button" class="health-insight-card card-action-btn" style="background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%); border: 1px solid #BBF7D0; border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0, 168, 107, 0.04); cursor: pointer;" onclick="openAppDialog({ title: 'Batas 50g Gula = 4 Sendok Makan', body: 'Pedoman Gizi Seimbang Kemenkes RI (Permenkes No. 30 Tahun 2013) menganjurkan batas konsumsi gula tambahan maksimal 50 gram per hari. Mengurangi minuman manis kemasan membantu menjaga kestabilan gula darah harian.' })">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
                 <div style="flex: 1;">
                   <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
-                    <span style="background: #DCFCE7; color: #166534; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 8px;">Rekomendasi Kemenkes</span>
-                    <span style="font-size: 11px; color: #64748B;">4 menit baca</span>
+                    <span style="background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px;">Pedoman Kemenkes RI</span>
+                    <span style="font-size: 11px; color: #64748B;">Ringkasan gizi</span>
                   </div>
-                  <h4 style="font-family: var(--font-heading); font-size: 13.5px; font-weight: 800; color: #0F172A; line-height: 1.35; margin-bottom: 4px;">
+                  <h3 style="font-family: var(--font-heading); font-size: 13.5px; font-weight: 800; color: #0F172A; line-height: 1.35; margin-bottom: 4px;">
                     Batas 50g Gula = 4 Sendok Makan
-                  </h4>
+                  </h3>
                   <p style="font-size: 11.5px; color: #475569; line-height: 1.4; margin: 0;">
-                    Kelebihan gula membebani pankreas. Menjaga batas ini menurunkan risiko diabetes tipe-2 hingga 42%.
+                    Kelebihan gula tambahan meningkatkan beban metabolik. Menjaga asupan di bawah batas harian membantu mencegah risiko diabetes tipe 2.
                   </p>
                 </div>
                 <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #86EFAC; display: flex; align-items: center; justify-content: center; color: #059669; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                 </div>
               </div>
-            </div>
+            </button>
 
             <!-- Secondary Quick Tip Card -->
-            <div class="health-tip-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); cursor: pointer;" onclick="alert('Label Watch: Istilah lain gula dalam kemasan: High Fructose Corn Syrup (HFCS), Sirup Glukosa, Maltodekstrin, Dekstrosa, Fruktosa.')">
+            <button type="button" class="health-tip-card card-action-btn" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); cursor: pointer;" onclick="openAppDialog({ title: 'Kenali Nama Lain Gula pada Kemasan', body: 'Pada label komposisi pangan kemasan BPOM, gula tambahan sering ditulis dengan nama lain: High Fructose Corn Syrup (HFCS), sirup glukosa, maltodekstrin, dekstrosa, sukrosa, dan fruktosa.' })">
               <div style="width: 36px; height: 36px; border-radius: 10px; background: #FEF3C7; border: 1px solid #FDE68A; display: flex; align-items: center; justify-content: center; color: #D97706; flex-shrink: 0;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               </div>
               <div style="flex: 1;">
-                <div style="font-size: 10px; font-weight: 700; color: #D97706; text-transform: uppercase;">Waspada Pangan Kemasan</div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #0F172A; line-height: 1.3;">Waspadai nama samaran gula: HFCS, Sukrosa, & Maltodekstrin</div>
+                <div style="font-size: 11px; font-weight: 700; color: #B45309;">Waspada Pangan Kemasan</div>
+                <div style="font-size: 12px; font-weight: 700; color: #0F172A; line-height: 1.3;">Waspadai nama samaran gula: HFCS, Sukrosa, & Maltodekstrin</div>
               </div>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-            </div>
+            </button>
 
             <!-- Today's Consumption Logs -->
             <div class="section-header">
-              <span class="section-title">Riwayat Konsumsi Hari Ini</span>
-              <a class="section-link" onclick="navigateTo('screen-history')">Lihat Semua</a>
+              <h2 class="section-title">Riwayat Konsumsi Hari Ini</h2>
+              <button type="button" class="section-link" onclick="navigateTo('screen-history')">Lihat Semua</button>
             </div>
 
             <div id="homeRecentLogsContainer">
@@ -596,13 +600,13 @@
                ========================================== -->
           <section id="screen-smartscan" class="screen-view screen-immersive">
             <div class="screen-header" style="z-index: 30;">
-              <button class="header-icon-btn" style="background: rgba(0,0,0,0.5); color: white; border: none;" onclick="navigateTo('screen-home')">
+              <button type="button" class="header-icon-btn" style="background: rgba(0,0,0,0.5); color: white; border: none;" onclick="navigateTo('screen-home')" aria-label="Tutup kamera">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
               <div class="ocr-tag-capsule" style="background: rgba(0,0,0,0.6); color: white; border: 1px solid rgba(255,255,255,0.2);">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle; margin-right:4px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Pindai Label Gizi
               </div>
-              <button class="header-icon-btn" style="background: rgba(0,0,0,0.5); color: white; border: none;" onclick="toggleFlashlight()">
+              <button type="button" class="header-icon-btn" style="background: rgba(0,0,0,0.5); color: white; border: none;" onclick="toggleFlashlight()" aria-label="Nyalakan atau matikan lampu kilat">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </button>
             </div>
@@ -611,6 +615,13 @@
             <div class="camera-viewfinder-bg" id="cameraViewfinder">
               <div class="viewfinder-corners-glow">
                 <div class="scanner-laser"></div>
+              </div>
+
+              <!-- Loading state overlay during OCR scan -->
+              <div class="scan-loading-overlay" id="scanLoadingOverlay" role="status" aria-live="polite" aria-busy="true">
+                <div class="scan-spinner" aria-hidden="true"></div>
+                <div style="font-size: 13px; font-weight: 700; color: #FFFFFF;">Membaca Tabel Informasi Nilai Gizi...</div>
+                <div style="font-size: 11px; color: #CBD5E1;">Mendeteksi takaran saji & total gula kemasan</div>
               </div>
 
               <!-- Top Helper Overlay -->
@@ -622,7 +633,7 @@
 
               <!-- Sample Switcher -->
               <div style="background: rgba(0,0,0,0.7); padding: 8px 12px; border-radius: 14px; z-index: 20; text-align: center;">
-                <label style="font-size: 10px; color: #CBD5E1; display: block; margin-bottom: 4px;">Pilih Sampel Produk Uji:</label>
+                <label for="scanSampleSelect" style="font-size: 11px; color: #CBD5E1; display: block; margin-bottom: 4px;">Pilih Sampel Produk Uji:</label>
                 <select id="scanSampleSelect" onchange="switchScanSample(this.value)" style="background: #1E293B; color: white; border: 1px solid #475569; padding: 5px 10px; border-radius: 8px; font-size: 12px; width: 100%;">
                   <option value="prod-apple-tea">Teh Rasa Apel 350ml (Tinggi Gula - 24g)</option>
                   <option value="prod-jasmine-tea" selected>Minuman Teh Melati Kotak 250ml (Sedang - 18g)</option>
@@ -680,7 +691,7 @@
                 Unggah Galeri
               </button>
 
-              <button style="width: 60px; height: 60px; border-radius: 50%; background: white; border: 4px solid var(--primary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.4);" onclick="triggerScanSimulation()">
+              <button type="button" id="scanShutterBtn" style="width: 60px; height: 60px; border-radius: 50%; background: white; border: 4px solid var(--primary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.4);" onclick="triggerScanSimulation()" aria-label="Pindai kemasan sekarang">
                 <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--primary);"></div>
               </button>
 
@@ -858,11 +869,11 @@
                ========================================== -->
           <section id="screen-calculator" class="screen-view">
             <div class="screen-header">
-              <button class="header-icon-btn" onclick="navigateTo('screen-home')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-home')" aria-label="Kembali ke Beranda">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
               <div class="screen-header-center">Kalkulator Asupan Gula</div>
-              <button class="header-icon-btn" onclick="navigateTo('screen-notifications')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-notifications')" aria-label="Buka Notifikasi">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </button>
             </div>
@@ -988,15 +999,15 @@
                ========================================== -->
           <section id="screen-history" class="screen-view">
             <div class="screen-header">
-              <button class="header-icon-btn" onclick="navigateTo('screen-home')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-home')" aria-label="Kembali ke Beranda">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
               <div class="screen-header-center">Riwayat Konsumsi</div>
               <div style="display: flex; gap: 6px;">
-                <button class="header-icon-btn" onclick="alert('Ekspor PDF riwayat nutrisi')">
+                <button type="button" class="header-icon-btn" onclick="showToast('Ekspor ringkasan PDF tersedia pada versi produksi.')" aria-label="Ekspor ringkasan riwayat">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 </button>
-                <button class="header-icon-btn" onclick="openManualLogModal()">
+                <button type="button" class="header-icon-btn" onclick="openManualLogModal()" aria-label="Catat konsumsi manual">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
               </div>
@@ -1008,7 +1019,7 @@
                 <span class="input-icon-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </span>
-                <input type="text" class="form-input form-input-with-icon" id="historySearchInput" placeholder="Cari nama produk yang pernah dipindai..." oninput="filterHistoryLogs()">
+                <input type="search" class="form-input form-input-with-icon" id="historySearchInput" aria-label="Cari riwayat konsumsi" placeholder="Cari produk..." oninput="filterHistoryLogs()">
               </div>
             </div>
 
@@ -1064,11 +1075,11 @@
               <!-- Rendered dynamically -->
             </div>
 
-            <!-- Banner -->
+            <!-- Banner (Honest computed summary / R-17, R-36) -->
             <div style="display: flex; align-items: center; gap: 10px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: var(--radius-lg); padding: 12px; margin-top: 8px;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A86B" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.5 4.5 3 6h8c1.5-1.5 3-3.5 3-6a7 7 0 0 0-7-7z"/></svg>
-              <div style="font-size: 11px; color: var(--text-body); line-height: 1.4;">
-                Pilihan konsumsi Anda minggu ini <strong>38% lebih rendah gula</strong> dibanding rata-rata pengguna seumuran Anda. Pertahankan!
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" style="flex-shrink: 0;"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.5 4.5 3 6h8c1.5-1.5 3-3.5 3-6a7 7 0 0 0-7-7z"/></svg>
+              <div id="historyInsightBanner" style="font-size: 11.5px; color: var(--text-body); line-height: 1.4;">
+                Rata-rata harian Anda minggu ini (20.6 g) berada 31% di bawah batas harian 30.0 g.
               </div>
             </div>
           </section>
@@ -1079,11 +1090,11 @@
                ========================================== -->
           <section id="screen-trends" class="screen-view">
             <div class="screen-header">
-              <button class="header-icon-btn" onclick="navigateTo('screen-home')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-history')" aria-label="Kembali ke Riwayat">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
               <span class="screen-header-brand">SweetLimits</span>
-              <button class="header-icon-btn" onclick="navigateTo('screen-notifications')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-notifications')" aria-label="Buka Notifikasi">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </button>
             </div>
@@ -1175,16 +1186,16 @@
                 </p>
               </div>
 
-              <div class="card-clean" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="alert('Laporan PDF bulanan berhasil diunduh!')">
+              <button type="button" class="card-clean card-action-btn" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="showToast('Laporan PDF bulanan tersedia pada versi produksi.')">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; display: flex; align-items: center; justify-content: center; color: #6366F1;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
                   <div>
-                    <div style="font-size: 12px; font-weight: 700;">Laporan Tren Lengkap Bulanan</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Tersedia per 1 Juni untuk analisis lab rutin</div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">Laporan Tren Lengkap Bulanan</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Ringkasan akhir bulan untuk evaluasi rutin</div>
                   </div>
                 </div>
-                <span style="color: var(--text-muted);">›</span>
-              </div>
+                <span style="color: var(--text-muted);" aria-hidden="true">›</span>
+              </button>
             </div>
           </section>
 
@@ -1194,11 +1205,11 @@
                ========================================== -->
           <section id="screen-notifications" class="screen-view">
             <div class="screen-header">
-              <button class="header-icon-btn" onclick="navigateTo('screen-home')">
+              <button type="button" class="header-icon-btn" onclick="navigateTo('screen-home')" aria-label="Kembali ke Beranda">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
               <div class="screen-header-center">Pengingat & Notifikasi</div>
-              <button class="header-icon-btn" onclick="markAllNotificationsRead()">
+              <button type="button" class="header-icon-btn" onclick="markAllNotificationsRead()" aria-label="Tandai semua notifikasi sudah dibaca">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
             </div>
@@ -1224,7 +1235,7 @@
             <div style="margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <span class="section-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:middle; margin-right:4px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Aktivitas & Notifikasi Terbaru</span>
-                <a style="font-size: 11px; color: var(--primary); font-weight: 600; cursor: pointer;" onclick="markAllNotificationsRead()">Tandai Dibaca</a>
+                <button type="button" class="text-link-btn" style="font-size: 11.5px; color: var(--primary-dark); font-weight: 600;" onclick="markAllNotificationsRead()">Tandai Dibaca</button>
               </div>
               <div id="notificationsListContainer">
                 <!-- Rendered dynamically -->
@@ -1328,7 +1339,7 @@
             <div style="margin-bottom: 14px;">
               <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; margin: 0 4px 8px;">AKUN & KESEHATAN</div>
               <div class="card-clean" style="border-radius: 18px; padding: 4px 14px;">
-                <div class="profile-menu-row" onclick="navigateTo('screen-limit-settings')">
+                <button type="button" class="profile-menu-row" onclick="navigateTo('screen-limit-settings')">
                   <div class="profile-menu-icon" style="background: #EFF6FF; color: #3B82F6;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
                   </div>
@@ -1337,15 +1348,15 @@
                     <span id="profileBiometricSummary" style="font-size: 11px; color: #64748B;">BB: 64 kg, TB: 172 cm (IMT: 21.6 Normal)</span>
                   </div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
+                </button>
               </div>
             </div>
 
             <div style="margin-bottom: 14px;">
               <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; margin: 0 4px 8px;">PREFERENSI APLIKASI</div>
               <div class="card-clean" style="border-radius: 18px; padding: 4px 14px;">
-                <div class="profile-menu-row" onclick="navigateTo('screen-notifications')">
-                  <div class="profile-menu-icon" style="background: #ECFDF5; color: #00A86B;">
+                <button type="button" class="profile-menu-row" onclick="navigateTo('screen-notifications')">
+                  <div class="profile-menu-icon" style="background: #ECFDF5; color: #059669;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   </div>
                   <div style="flex: 1;">
@@ -1353,8 +1364,8 @@
                     <span id="profileNotifSummary" style="font-size: 11px; color: #64748B;">4 jadwal pengingat aktif</span>
                   </div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-                <div class="profile-menu-row" onclick="cycleMeasuringUnit()">
+                </button>
+                <button type="button" class="profile-menu-row" onclick="cycleMeasuringUnit()">
                   <div class="profile-menu-icon" style="background: #F5F3FF; color: #8B5CF6;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
                   </div>
@@ -1362,13 +1373,13 @@
                     <strong style="font-size: 13px; display: block; color: #0F172A;">Satuan Takaran</strong>
                     <span style="font-size: 11px; color: #64748B;">Ketuk untuk ubah: Gram / Sendok Teh / Sendok Makan</span>
                   </div>
-                  <span id="profileUnitBadge" class="pill-badge" style="background: #E8FAF4; color: #00A86B; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Gram (g)</span>
-                </div>
+                  <span id="profileUnitBadge" class="pill-badge" style="background: #E8FAF4; color: #065F46; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Gram (g)</span>
+                </button>
               </div>
             </div>
 
             <!-- Logout Button -->
-            <button class="btn-secondary" style="border-radius: 16px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-weight: 700; font-size: 13px; padding: 12px; margin: 10px 0 24px;" onclick="navigateTo('screen-auth')">
+            <button type="button" class="btn-secondary" style="border-radius: 16px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-weight: 700; font-size: 13px; padding: 12px; margin: 10px 0 24px;" onclick="handleLogout()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               Keluar dari Akun
             </button>
@@ -1421,25 +1432,25 @@
   <!-- ==========================================
        MODAL: MANUAL LOG SUGAR MODAL
        ========================================== -->
-  <div class="modal-overlay" id="manualLogModal">
+  <div class="modal-overlay" id="manualLogModal" role="dialog" aria-modal="true" aria-labelledby="manualLogTitle">
     <div class="modal-content">
-      <button class="modal-close-btn" onclick="closeManualLogModal()" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <h3 style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 4px;">Catat Konsumsi Manual</h3>
-      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">Masukkan produk makanan atau minuman yang Anda konsumsi hari ini.</p>
+      <button type="button" class="modal-close-btn" onclick="closeManualLogModal()" aria-label="Tutup dialog catat konsumsi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="manualLogTitle" style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 4px; padding-right: 40px;">Catat Konsumsi Manual</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Masukkan produk makanan atau minuman yang Anda konsumsi hari ini.</p>
 
-      <form onsubmit="handleManualLogSubmit(event)">
+      <form id="manualLogForm" onsubmit="handleManualLogSubmit(event)" novalidate>
         <div class="form-group">
-          <label class="form-label">Nama Makanan / Minuman</label>
+          <label class="form-label" for="manualLogName">Nama Makanan / Minuman</label>
           <input type="text" class="form-input" id="manualLogName" placeholder="Contoh: Kopi Susu Aren" required>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Kadar Gula (Gram)</label>
-            <input type="number" step="0.5" class="form-input" id="manualLogSugar" placeholder="Contoh: 14.0" required>
+            <label class="form-label" for="manualLogSugar">Kadar Gula (Gram)</label>
+            <input type="number" step="0.5" min="0" max="200" class="form-input" id="manualLogSugar" placeholder="Contoh: 14.0" required>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Kategori</label>
+            <label class="form-label" for="manualLogCategory">Kategori</label>
             <select class="form-input" id="manualLogCategory">
               <option value="minuman">Minuman</option>
               <option value="camilan">Camilan</option>
@@ -1449,11 +1460,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Waktu Konsumsi</label>
+          <label class="form-label" for="manualLogTime">Waktu Konsumsi</label>
           <input type="text" class="form-input" id="manualLogTime" value="16:30 WIB">
         </div>
 
-        <button type="submit" class="btn-primary" style="margin-top: 10px;">
+        <div id="manualLogError" class="form-error-msg" role="alert"></div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 12px;">
           Simpan ke Riwayat Hari Ini
         </button>
       </form>
@@ -1464,22 +1477,23 @@
   <!-- ==========================================
        MODAL: ADD CUSTOM REMINDER MODAL
        ========================================== -->
-  <div class="modal-overlay" id="addReminderModal">
+  <div class="modal-overlay" id="addReminderModal" role="dialog" aria-modal="true" aria-labelledby="addReminderTitle">
     <div class="modal-content">
-      <button class="modal-close-btn" onclick="closeAddReminderModal()" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <h3 style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 4px;">Tambah Pengingat Baru</h3>
-      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">Atur alarm pintar untuk memantau asupan gula secara teratur.</p>
+      <button type="button" class="modal-close-btn" onclick="closeAddReminderModal()" aria-label="Tutup dialog tambah pengingat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="addReminderTitle" style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 4px; padding-right: 40px;">Tambah Pengingat Baru</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Atur jadwal pengingat untuk memantau asupan gula secara teratur.</p>
 
-      <form onsubmit="handleAddReminderSubmit(event)">
+      <form id="addReminderForm" onsubmit="handleAddReminderSubmit(event)" novalidate>
         <div class="form-group">
-          <label class="form-label">Judul Pengingat</label>
+          <label class="form-label" for="reminderTitle">Judul Pengingat</label>
           <input type="text" class="form-input" id="reminderTitle" placeholder="Contoh: Pengingat Minum Teh Sore" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Waktu Alarm</label>
+          <label class="form-label" for="reminderTime">Waktu Alarm</label>
           <input type="time" class="form-input" id="reminderTime" value="16:00" required>
         </div>
-        <button type="submit" class="btn-primary" style="margin-top: 10px;">
+        <div id="addReminderError" class="form-error-msg" role="alert"></div>
+        <button type="submit" class="btn-primary" style="margin-top: 12px;">
           Aktifkan Jadwal Pengingat
         </button>
       </form>
@@ -1488,14 +1502,30 @@
 
 
   <!-- ==========================================
+       MODAL: IN-APP INFO / CONFIRMATION DIALOG
+       ========================================== -->
+  <div class="modal-overlay" id="appDialogModal" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogBody">
+    <div class="modal-content">
+      <button type="button" class="modal-close-btn" onclick="closeAppDialog()" aria-label="Tutup dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="appDialogTitle" style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 8px; padding-right: 40px;">Informasi</h3>
+      <p id="appDialogBody" style="font-size: 13px; color: var(--text-body); line-height: 1.55;"></p>
+      <div class="app-dialog-actions" id="appDialogActions">
+        <button type="button" class="btn-secondary" id="appDialogCancelBtn" onclick="closeAppDialog()">Tutup</button>
+        <button type="button" class="btn-primary" id="appDialogConfirmBtn" style="display: none;">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
        MODAL: FIGMA COMPARISON INSPECTION DRAWER
        ========================================== -->
-  <div class="modal-overlay" id="figmaCompareModal">
+  <div class="modal-overlay" id="figmaCompareModal" role="dialog" aria-modal="true" aria-labelledby="figmaCompareTitle">
     <div class="modal-content figma-split-modal">
-      <button class="modal-close-btn" onclick="closeFigmaCompareModal()" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <button type="button" class="modal-close-btn" onclick="closeFigmaCompareModal()" aria-label="Tutup dialog perbandingan Figma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-right: 40px;">
         <div>
-          <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 800;">Inspeksi Desain Asli Figma</h3>
+          <h3 id="figmaCompareTitle" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800;">Inspeksi Desain Asli Figma</h3>
           <p style="font-size: 11px; color: var(--text-muted);">Bandingkan rendering aplikasi webapp dengan gambar asli yang diekspor langsung dari Figma.</p>
         </div>
         <select id="figmaCompareSelect" class="proto-select" onchange="updateFigmaCompareImage(this.value)">
@@ -1543,6 +1573,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Accessible Live Toast Region -->
+  <div class="app-toast-container" id="appToastContainer" role="status" aria-live="polite"></div>
 
   <!-- Application Logic Scripts -->
   <script src="data.js"></script>
