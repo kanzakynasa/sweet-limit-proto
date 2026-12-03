@@ -808,21 +808,146 @@ html, body {
   margin: 4px 0 6px;
 }
 
-/* Consumption Item Card (Vector Icon, Clean Row) */
+/* Consumption Item Card (Vector Icon, Clean Row + Inspect/Delete Actions) */
 .log-item-card {
   background: #FFFFFF;
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
-  padding: 12px;
+  padding: 6px 6px 6px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   margin-bottom: 8px;
   transition: border-color 0.15s ease;
 }
 
 .log-item-card:hover {
   border-color: var(--primary);
+}
+
+.log-item-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+
+.log-item-main:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.log-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.log-item-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.log-item-details h5 {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-delete-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.log-delete-btn:hover,
+.log-delete-btn:focus-visible {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.watchlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.watchlist-row:last-child {
+  border-bottom: none;
+}
+
+.watchlist-open-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+
+.watchlist-open-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.watchlist-empty {
+  padding: 10px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.watchlist-empty-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .log-icon-vector {
@@ -834,13 +959,6 @@ html, body {
   justify-content: center;
   flex-shrink: 0;
   margin-right: 12px;
-}
-
-.log-item-details h5 {
-  font-family: var(--font-heading);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-main);
 }
 
 .log-item-meta {
@@ -1196,31 +1314,6 @@ input:checked + .toggle-track:before {
   font-weight: 700;
 }
 
-.figma-split-modal {
-  max-width: 840px;
-}
-
-.figma-split-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.figma-img-wrapper {
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  max-height: 520px;
-  overflow-y: auto;
-}
-
-.figma-img-wrapper img {
-  width: 100%;
-  display: block;
-}
-
-
 /* ============================================================
    5-ITEM SHORTCUT BAR (Beranda > Catat > Scan > Cek Aman > Riwayat)
    ============================================================ */
@@ -1468,10 +1561,27 @@ input:checked + .toggle-track:before {
   border: 1px solid var(--border-card);
 }
 
+.product-arch-visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .product-arch-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.product-arch-svg-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 18px;
 }
 
 .product-arch-badge {

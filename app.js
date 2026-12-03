@@ -363,32 +363,6 @@ function updateBottomNavActive(screenId) {
 }
 
 // ============================================================
-// 2. DEVICE FRAME & TOOLBAR HELPERS
-// ============================================================
-function toggleDeviceFrame() {
-  const container = document.getElementById('deviceContainer');
-  const btnText = document.getElementById('frameToggleText');
-  if (container) {
-    container.classList.toggle('mode-responsive');
-    if (container.classList.contains('mode-responsive')) {
-      btnText.innerText = "Phone Frame Mode";
-    } else {
-      btnText.innerText = "Full Width Mode";
-    }
-  }
-}
-
-function updateLiveClock() {
-  const clockEl = document.getElementById('liveClock');
-  if (clockEl) {
-    const now = new Date();
-    const hrs = String(now.getHours()).padStart(2, '0');
-    const mins = String(now.getMinutes()).padStart(2, '0');
-    clockEl.innerText = `${hrs}:${mins}`;
-  }
-}
-
-// ============================================================
 // 3. ONBOARDING 3-SLIDE CAROUSEL & AUTH ACTIONS
 // ============================================================
 const ONBOARDING_SLIDES = [
@@ -736,17 +710,42 @@ function calculatePersonalLimit() {
   appState.user.calculatedLimit = baseLimit;
 }
 
-function savePersonalLimitAndProceed() {
-  const limit = appState.user.calculatedLimit || 30.0;
-  appState.user.dailyTarget = limit;
-  appState.todayStats.target = limit;
-  renderHomeDashboard();
-  navigateTo('screen-home');
+// ============================================================
+// 5. HOME DASHBOARD RENDERING & HISTORY CRUD HELPERS
+// ============================================================
+function inspectHistoryItem(itemId) {
+  const item = appState.historyItems.find(entry => entry.id === itemId);
+  if (!item) return;
+
+  const target = appState.todayStats.target || 30.0;
+  const pct = Math.round((item.sugar / target) * 100);
+  const sdt = (item.sugar / 4).toFixed(1);
+  const sdm = (item.sugar / 12).toFixed(1);
+  const catNames = { minuman: 'Minuman Manis', camilan: 'Camilan & Kue', bumbu: 'Bumbu & Saus' };
+  const catLabel = catNames[item.category] || item.category || 'Konsumsi';
+
+  openAppDialog({
+    title: item.name,
+    body: `${catLabel} • ${item.serving} • ${item.dayGroup}, ${item.time}.\n\nKadar Gula: ${item.sugar.toFixed(1)} g (≈ ${sdt} sdt / ${sdm} sdm)\nKontribusi ke target harian (${target.toFixed(1)} g): ${pct}%\nTingkat gula: ${item.level}`
+  });
 }
 
-// ============================================================
-// 5. HOME DASHBOARD RENDERING
-// ============================================================
+function deleteHistoryItem(itemId) {
+  const item = appState.historyItems.find(entry => entry.id === itemId);
+  if (!item) return;
+
+  openAppDialog({
+    title: 'Hapus Catatan Konsumsi',
+    body: `Hapus "${item.name}" (${formatSugar(item.sugar)}) dari riwayat ${item.dayGroup.toLowerCase()}?`,
+    confirmLabel: 'Hapus',
+    onConfirm: () => {
+      appState.historyItems = appState.historyItems.filter(entry => entry.id !== itemId);
+      persistState();
+      renderAllScreens();
+      showToast(`"${item.name}" dihapus dari riwayat.`);
+    }
+  });
+}
 function renderHomeDashboard() {
   const consumed = recomputeTodayConsumed();
   const target = appState.todayStats.target || 30.0;
@@ -814,23 +813,28 @@ function renderHomeDashboard() {
 
         return `
           <div class="log-item-card">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                ${svgIcon}
-              </div>
-              <div class="log-item-details">
-                <h5>${escapeHtml(item.name)}</h5>
-                <div class="log-item-meta">
-                  <span>${escapeHtml(item.time)}</span>
-                  <span>•</span>
-                  <span class="pill-badge ${badgeClass}">${escapeHtml(item.level)}</span>
+            <button type="button" class="log-item-main" onclick="inspectHistoryItem('${escapeHtml(item.id)}')" aria-label="Lihat detail ${escapeHtml(item.name)}">
+              <div class="log-item-left">
+                <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  ${svgIcon}
+                </div>
+                <div class="log-item-details">
+                  <h5>${escapeHtml(item.name)}</h5>
+                  <div class="log-item-meta">
+                    <span>${escapeHtml(item.time)}</span>
+                    <span>•</span>
+                    <span class="pill-badge ${badgeClass}">${escapeHtml(item.level)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="log-sugar-amount">
-              <span class="val" style="color: ${sugarColor};">${formatSugar(item.sugar)}</span>
-              <span class="unit">gula</span>
-            </div>
+              <div class="log-sugar-amount">
+                <span class="val" style="color: ${sugarColor};">${formatSugar(item.sugar)}</span>
+                <span class="unit">gula</span>
+              </div>
+            </button>
+            <button type="button" class="log-delete-btn" onclick="deleteHistoryItem('${escapeHtml(item.id)}')" aria-label="Hapus catatan ${escapeHtml(item.name)}" title="Hapus catatan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
           </div>
         `;
       }).join('');
@@ -933,6 +937,43 @@ function updateBookmarkUI(prodId) {
   }
 }
 
+function getProductHeroMarkup(prod) {
+  if (!prod) return '';
+  if (prod.id === 'prod-apple-tea') {
+    return `<img src="assets/product_tea_apple.png" alt="${escapeHtml(prod.name)}" class="product-arch-img">`;
+  }
+  if (prod.id === 'prod-jasmine-tea') {
+    return `<img src="assets/icon_tea.png" alt="${escapeHtml(prod.name)}" class="product-arch-img">`;
+  }
+  if (prod.id === 'prod-boba-brown') {
+    return `
+      <div class="product-arch-svg-wrap" role="img" aria-label="Ilustrasi ${escapeHtml(prod.name)}">
+        <svg width="78" height="78" viewBox="0 0 64 64" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M36 6l-4 14" stroke="var(--primary)" stroke-width="3"/>
+          <path d="M18 20h28l-4 34a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4L18 20z" fill="#FFFFFF"/>
+          <path d="M15 20h34" stroke-width="2.5"/>
+          <path d="M21 36h22" stroke="var(--warning)" stroke-dasharray="3 3"/>
+          <circle cx="27" cy="49" r="2.5" fill="var(--text-main)"/>
+          <circle cx="33" cy="51" r="2.5" fill="var(--text-main)"/>
+          <circle cx="38" cy="48" r="2.5" fill="var(--text-main)"/>
+          <circle cx="31" cy="45" r="2.2" fill="var(--text-main)"/>
+        </svg>
+      </div>
+    `;
+  }
+  return `
+    <div class="product-arch-svg-wrap" role="img" aria-label="Ilustrasi ${escapeHtml(prod.name)}">
+      <svg width="78" height="78" viewBox="0 0 64 64" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="14" width="24" height="40" rx="5" fill="#FFFFFF"/>
+        <path d="M24 14l2-4h12l2 4"/>
+        <path d="M20 26h24" stroke="var(--danger)"/>
+        <path d="M20 40h24" stroke="var(--danger)"/>
+        <circle cx="32" cy="33" r="4" stroke="var(--danger)" fill="var(--danger-bg)"/>
+      </svg>
+    </div>
+  `;
+}
+
 function bookmarkProduct() {
   const prod = appState.currentScannedProduct || window.SWEET_LIMIT_DATA.productsCatalog[0];
   if (!prod) return;
@@ -946,11 +987,17 @@ function bookmarkProduct() {
   }
   persistState();
   updateBookmarkUI(prod.id);
+  renderProfileWatchlist();
 }
 
 function loadProductAnalysisScreen(prod) {
   if (!prod) prod = window.SWEET_LIMIT_DATA.productsCatalog[0];
   appState.currentScannedProduct = prod;
+
+  const heroVisual = document.getElementById('prodHeroVisual');
+  if (heroVisual) {
+    heroVisual.innerHTML = getProductHeroMarkup(prod);
+  }
 
   const target = appState.todayStats.target || 30.0;
   const pct = Math.round((prod.sugarPerServing / target) * 100);
@@ -1361,23 +1408,28 @@ function renderHistoryScreen() {
           const badgeClass = item.level === 'Rendah' ? 'pill-success' : (item.level === 'Sedang' ? 'pill-warning' : 'pill-danger');
           return `
             <div class="log-item-card">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  ${svgIcon}
-                </div>
-                <div class="log-item-details">
-                  <h5>${escapeHtml(item.name)}</h5>
-                  <div class="log-item-meta">
-                    <span>${escapeHtml(item.serving)}</span>
-                    <span>•</span>
-                    <span>${escapeHtml(item.time)}</span>
+              <button type="button" class="log-item-main" onclick="inspectHistoryItem('${escapeHtml(item.id)}')" aria-label="Lihat detail ${escapeHtml(item.name)}">
+                <div class="log-item-left">
+                  <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    ${svgIcon}
+                  </div>
+                  <div class="log-item-details">
+                    <h5>${escapeHtml(item.name)}</h5>
+                    <div class="log-item-meta">
+                      <span>${escapeHtml(item.serving)}</span>
+                      <span>•</span>
+                      <span>${escapeHtml(item.time)}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div class="log-sugar-amount">
-                <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${formatSugar(item.sugar)}</span>
-                <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${escapeHtml(item.level)}</span>
-              </div>
+                <div class="log-sugar-amount">
+                  <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${formatSugar(item.sugar)}</span>
+                  <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${escapeHtml(item.level)}</span>
+                </div>
+              </button>
+              <button type="button" class="log-delete-btn" onclick="deleteHistoryItem('${escapeHtml(item.id)}')" aria-label="Hapus catatan ${escapeHtml(item.name)}" title="Hapus catatan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
             </div>
           `;
         }).join('')}
@@ -1707,6 +1759,70 @@ function renderProfileScreen() {
   if (tagEl && appState.user.title) {
     tagEl.innerText = appState.user.title;
   }
+
+  renderProfileWatchlist();
+}
+
+function renderProfileWatchlist() {
+  const container = document.getElementById('profileWatchlistContainer');
+  const countBadge = document.getElementById('profileWatchlistCount');
+  const catalog = window.SWEET_LIMIT_DATA?.productsCatalog || [];
+  const savedProducts = appState.watchlist
+    .map(id => catalog.find(p => p.id === id))
+    .filter(Boolean);
+
+  if (countBadge) {
+    countBadge.innerText = `${savedProducts.length} Tersimpan`;
+    countBadge.className = `pill-badge ${savedProducts.length > 0 ? 'pill-success' : 'pill-neutral'}`;
+  }
+
+  if (!container) return;
+
+  if (savedProducts.length === 0) {
+    container.innerHTML = `
+      <div class="watchlist-empty">
+        <div>
+          <div style="font-size: 12.5px; font-weight: 600; color: var(--text-main);">Belum ada produk dipantau</div>
+          <div style="font-size: 11.5px; color: var(--text-muted);">Simpan produk dari Analisis Produk untuk membandingkan kadar gulanya.</div>
+        </div>
+        <button type="button" class="watchlist-empty-btn" onclick="navigateTo('screen-smartscan')">Pindai</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = savedProducts.map(prod => `
+    <div class="watchlist-row">
+      <button type="button" class="watchlist-open-btn" onclick="openWatchlistProduct('${escapeHtml(prod.id)}')" aria-label="Buka analisis ${escapeHtml(prod.name)}">
+        <div style="min-width: 0;">
+          <div style="font-size: 13px; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(prod.name)}</div>
+          <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(prod.servingSize)} • ${escapeHtml(formatSugar(prod.sugarPerServing))} gula</div>
+        </div>
+        <span class="pill-badge ${prod.sugarPerServing > 20 ? 'pill-danger' : (prod.sugarPerServing > 10 ? 'pill-warning' : 'pill-success')}">${escapeHtml(formatSugar(prod.sugarPerServing))}</span>
+      </button>
+      <button type="button" class="log-delete-btn" onclick="removeFromWatchlist('${escapeHtml(prod.id)}')" aria-label="Hapus ${escapeHtml(prod.name)} dari daftar pantauan" title="Hapus dari daftar pantauan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function openWatchlistProduct(prodId) {
+  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === prodId);
+  if (!prod) return;
+  loadProductAnalysisScreen(prod);
+  navigateTo('screen-product-analysis');
+}
+
+function removeFromWatchlist(prodId) {
+  const prod = window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === prodId);
+  appState.watchlist = appState.watchlist.filter(id => id !== prodId);
+  persistState();
+  renderProfileWatchlist();
+  if (appState.currentScannedProduct && appState.currentScannedProduct.id === prodId) {
+    updateBookmarkUI(prodId);
+  }
+  showToast(`"${prod ? prod.name : 'Produk'}" dihapus dari daftar pantauan.`);
 }
 
 function cycleMeasuringUnit() {
@@ -1813,28 +1929,10 @@ function handleAddReminderSubmit(e) {
   showToast(`Pengingat "${title}" (${time} WIB) diaktifkan.`);
 }
 
-function openFigmaCompareModal() {
-  openModalElement('figmaCompareModal');
-}
-
-function closeFigmaCompareModal() {
-  closeModalElement('figmaCompareModal');
-}
-
-function updateFigmaCompareImage(screenKey) {
-  const img = document.getElementById('figmaComparisonImg');
-  if (img) {
-    img.src = `assets/screens/${screenKey}.png`;
-  }
-}
-
 // ============================================================
 // 14. APP INITIALIZATION ON DOM READY
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  updateLiveClock();
-  setInterval(updateLiveClock, 30000);
-
   // Keyboard Escape & backdrop click close for all modals (WCAG / R-32)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

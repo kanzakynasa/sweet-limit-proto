@@ -690,7 +690,9 @@
               <div class="product-hero-card" style="background: #FFFFFF; border: 1px solid var(--border-card); border-radius: 24px; padding: 18px 16px; text-align: center; margin-bottom: 12px;">
                 <div class="product-arch-container">
                   <div class="product-arch-frame">
-                    <img src="assets/product_tea_apple.png" alt="Teh Rasa Apel" class="product-arch-img">
+                    <div id="prodHeroVisual" class="product-arch-visual">
+                      <img src="assets/product_tea_apple.png" alt="Teh Rasa Apel" class="product-arch-img">
+                    </div>
                     <span class="product-arch-badge" id="prodPackagingLabel">Kemasan Botol</span>
                   </div>
                 </div>
@@ -1290,6 +1292,16 @@
             </div>
 
             <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Daftar Pantauan Produk</span>
+                <span id="profileWatchlistCount" class="pill-badge pill-neutral">0 Tersimpan</span>
+              </div>
+              <div class="card-clean" id="profileWatchlistContainer" style="padding: 8px 14px;">
+                <!-- Rendered dynamically by renderProfileWatchlist() -->
+              </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
               <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0 4px 8px;">Preferensi Aplikasi</div>
               <div class="card-clean" style="padding: 4px 16px;">
                 <button type="button" class="profile-menu-row" onclick="navigateTo('screen-notifications')">
@@ -1463,63 +1475,6 @@
     </div>
   </div>
 
-
-  <!-- ==========================================
-       MODAL: FIGMA COMPARISON INSPECTION DRAWER
-       ========================================== -->
-  <div class="modal-overlay" id="figmaCompareModal" role="dialog" aria-modal="true" aria-labelledby="figmaCompareTitle">
-    <div class="modal-content figma-split-modal">
-      <button type="button" class="modal-close-btn" onclick="closeFigmaCompareModal()" aria-label="Tutup dialog perbandingan Figma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-right: 40px;">
-        <div>
-          <h3 id="figmaCompareTitle" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800;">Inspeksi Desain Asli Figma</h3>
-          <p style="font-size: 11px; color: var(--text-muted);">Bandingkan rendering aplikasi webapp dengan gambar asli yang diekspor langsung dari Figma.</p>
-        </div>
-        <select id="figmaCompareSelect" class="proto-select" onchange="updateFigmaCompareImage(this.value)">
-          <option value="home">5. Dashboard Beranda</option>
-          <option value="splash">1. Splash Screen</option>
-          <option value="onboarding">2. Onboarding</option>
-          <option value="auth">3. Masuk & Registrasi</option>
-          <option value="limit_settings">4. Pengaturan Batas Gula</option>
-          <option value="smartscan">6. SmartScan OCR</option>
-          <option value="product_analysis">7. Analisis Gula Produk</option>
-          <option value="calculator">8. Kalkulator Asupan</option>
-          <option value="history">9. Riwayat Konsumsi</option>
-          <option value="trends">10. Tren Asupan Gula</option>
-          <option value="notifications">11. Pengingat & Notifikasi</option>
-          <option value="profile">12. Profil & Pengaturan</option>
-        </select>
-      </div>
-
-      <div class="figma-split-grid">
-        <div>
-          <div style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Gambar Desain Figma Asli:
-          </div>
-          <div class="figma-img-wrapper">
-            <img id="figmaComparisonImg" src="assets/screens/home.png" alt="Figma Reference">
-          </div>
-        </div>
-        <div>
-          <div style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00A86B" stroke-width="2" style="display:inline-block; vertical-align:middle; margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Catatan Kesesuaian Desain:
-          </div>
-          <div class="card-clean" style="font-size: 12px; line-height: 1.5;">
-            <ul style="padding-left: 18px; margin-bottom: 10px;">
-              <li><strong>Rasio & Viewport:</strong> Mobile frame 390px x 844px exact ratio iPhone 15 Pro.</li>
-              <li><strong>Palet Warna:</strong> Emerald Green (`#059669`), Mint Soft (`#ECFDF5`), Amber Warning (`#B45309`), Red Alert (`#DC2626`).</li>
-              <li><strong>Typography:</strong> Plus Jakarta Sans (Headings) & Inter (Body texts).</li>
-              <li><strong>Bottom Nav:</strong> Floating capsule dock dengan elevated SmartScan button di tengah.</li>
-              <li><strong>Interaktivitas:</strong> State management live, kalkulasi gula real-time, scanner kamera simulasi, slider porsi boba, filter riwayat, dan grafik mingguan interaktif.</li>
-            </ul>
-            <button class="btn-primary" onclick="closeFigmaCompareModal()">
-              Lanjutkan Eksplorasi Webapp
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Accessible Live Toast Region -->
   <div class="app-toast-container" id="appToastContainer" role="status" aria-live="polite"></div>
