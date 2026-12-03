@@ -263,8 +263,101 @@ function updateLiveClock() {
 }
 
 // ============================================================
-// 3. AUTH & ONBOARDING ACTIONS
+// 3. ONBOARDING 3-SLIDE CAROUSEL & AUTH ACTIONS
 // ============================================================
+const ONBOARDING_SLIDES = [
+  {
+    badge: "SmartScan OCR",
+    meta: "Kemasan Indonesia",
+    cardTitle: "Informasi Nilai Gizi",
+    cardSub: "Gula Total: 18.0 g",
+    progress: 60,
+    status: "Status Gizi Aman",
+    foot: "Deteksi Cepat",
+    note: "Mendukung standar label gizi BPOM RI",
+    heading: "Pindai Label Kemasan Instan",
+    desc: "Arahkan kamera ke tabel informasi nilai gizi. SmartScan membantu membaca kadar gula tanpa hitung manual."
+  },
+  {
+    badge: "Target Personal",
+    meta: "Kemenkes & WHO",
+    cardTitle: "Batas Harian Personal",
+    cardSub: "Rekomendasi: 30.0 g (~2.5 sdm)",
+    progress: 75,
+    status: "Disesuaikan IMT & Aktivitas",
+    foot: "Kalkulasi Otomatis",
+    note: "Mengacu pada batas gula Kemenkes RI (maks. 50g/hari)",
+    heading: "Batas Gula Sesuai Tubuh Anda",
+    desc: "Hitung kuota gula harian berdasarkan usia, IMT, aktivitas fisik, dan fokus pencegahan diabetes Anda."
+  },
+  {
+    badge: "Riwayat & Tren",
+    meta: "Evaluasi Mingguan",
+    cardTitle: "Akumulasi 7 Hari Terakhir",
+    cardSub: "Rata-rata: 20.6 g / hari",
+    progress: 86,
+    status: "6 dari 7 Hari Aman",
+    foot: "Grafik Interaktif",
+    note: "Pantau lonjakan gula harian dan pola minuman kemasan",
+    heading: "Pantau Pola Gula Harian",
+    desc: "Catat konsumsi, simulasi porsi minuman manis sebelum minum, dan evaluasi tren gula mingguan Anda."
+  }
+];
+
+let currentOnboardingSlide = 0;
+
+function goToOnboardingSlide(index) {
+  currentOnboardingSlide = Math.max(0, Math.min(ONBOARDING_SLIDES.length - 1, index));
+  const slide = ONBOARDING_SLIDES[currentOnboardingSlide];
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = text;
+  };
+
+  setText('onbSlideBadge', slide.badge);
+  setText('onbSlideMeta', slide.meta);
+  setText('onbCardTitle', slide.cardTitle);
+  setText('onbCardSub', slide.cardSub);
+  setText('onbCardFoot', slide.foot);
+  setText('onbHeading', slide.heading);
+  setText('onbDesc', slide.desc);
+
+  const prog = document.getElementById('onbCardProgress');
+  if (prog) prog.style.width = `${slide.progress}%`;
+  const statusEl = document.getElementById('onbCardStatus');
+  if (statusEl) {
+    statusEl.innerHTML = `<span style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary);"></span> ${slide.status}`;
+  }
+  const noteSpan = document.querySelector('#onbSlideNote span');
+  if (noteSpan) noteSpan.innerText = slide.note;
+
+  ONBOARDING_SLIDES.forEach((_, idx) => {
+    const dot = document.getElementById(`onbDot${idx}`);
+    if (dot) {
+      const isAct = idx === currentOnboardingSlide;
+      dot.classList.toggle('active', isAct);
+      dot.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    }
+  });
+
+  const nextBtn = document.getElementById('onbNextBtn');
+  if (nextBtn) {
+    nextBtn.innerText =
+      currentOnboardingSlide < ONBOARDING_SLIDES.length - 1
+        ? `Lanjut (${currentOnboardingSlide + 1}/${ONBOARDING_SLIDES.length})`
+        : 'Mulai Masuk';
+  }
+}
+
+function nextOnboardingSlide() {
+  if (currentOnboardingSlide < ONBOARDING_SLIDES.length - 1) {
+    goToOnboardingSlide(currentOnboardingSlide + 1);
+  } else {
+    navigateTo('screen-auth');
+  }
+}
+
 function switchAuthTab(type) {
   appState.authMode = type;
   const tabMasuk = document.getElementById('tabMasuk');
@@ -936,40 +1029,40 @@ function updateCalculatorSimulation() {
 
   if (isOver) {
     if (container) {
-      container.style.borderColor = '#FCA5A5';
-      container.style.background = '#FFF5F5';
+      container.style.borderColor = 'var(--danger-border)';
+      container.style.background = 'var(--danger-bg)';
     }
-    if (sugarNum) sugarNum.style.color = '#DC2626';
+    if (sugarNum) sugarNum.style.color = 'var(--danger)';
     if (pill) {
       pill.innerText = "Melebihi Batas";
       pill.className = "pill-badge pill-danger";
     }
     if (ring) {
-      ring.style.borderColor = '#DC2626';
-      ring.style.color = '#DC2626';
+      ring.style.borderColor = 'var(--danger)';
+      ring.style.color = 'var(--danger)';
     }
     if (ringText) ringText.innerText = "LEBIH";
     if (msg) {
-      msg.style.color = '#7F1D1D';
+      msg.style.color = 'var(--danger)';
       msg.innerHTML = `<strong>Melebihi Jatah Aman Harian.</strong> Melebihi sisa kuota hari ini (${remainingQuota.toFixed(1)}g) sebesar ${overAmount} gram.`;
     }
   } else {
     if (container) {
-      container.style.borderColor = '#A7F3D0';
-      container.style.background = '#ECFDF5';
+      container.style.borderColor = 'var(--primary-border)';
+      container.style.background = 'var(--primary-soft)';
     }
-    if (sugarNum) sugarNum.style.color = '#065F46';
+    if (sugarNum) sugarNum.style.color = 'var(--primary-dark)';
     if (pill) {
       pill.innerText = "Dalam Batas Aman";
       pill.className = "pill-badge pill-success";
     }
     if (ring) {
-      ring.style.borderColor = '#059669';
-      ring.style.color = '#059669';
+      ring.style.borderColor = 'var(--primary)';
+      ring.style.color = 'var(--primary-dark)';
     }
     if (ringText) ringText.innerText = "AMAN";
     if (msg) {
-      msg.style.color = '#065F46';
+      msg.style.color = 'var(--primary-dark)';
       msg.innerHTML = `<strong>Masih Dalam Batas Aman.</strong> Tersisa ${(remainingQuota - totalSugarNum).toFixed(1)}g dari kuota harian Anda setelah konsumsi ini.`;
     }
   }
@@ -1075,7 +1168,7 @@ function renderHistoryScreen() {
   if (wDaysEl) {
     wDaysEl.innerHTML = weeklyData.map(d => {
       const over = d.sugar > target;
-      return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}">${d.day}<br><small>${d.sugar}g</small></div>`;
+      return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}"><div>${d.day}</div><span style="font-size: 11px;">${d.sugar}g</span></div>`;
     }).join('');
   }
   if (insightEl) {
@@ -1329,12 +1422,12 @@ function renderNotificationsScreen() {
               </div>
               <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${n.time}</span>
             </div>
-            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 8px;">${n.body || n.desc || ""}</p>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px;">
-              <span class="pill-badge pill-neutral">${n.tag}</span>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <button type="button" style="background: none; border: none; color: var(--primary-dark); font-weight: 600; font-size: 12px; cursor: pointer;" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
-                ${!n.read ? `<button type="button" style="background: none; border: none; color: var(--text-muted); font-weight: 500; font-size: 12px; cursor: pointer;" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 11px;">Dibaca</span>`}
+            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 4px;">${n.body || n.desc || ""}</p>
+            <div class="notif-card-footer">
+              <div><span class="pill-badge pill-neutral">${n.tag}</span></div>
+              <div class="notif-card-actions">
+                <button type="button" class="notif-action-btn notif-action-primary" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
+                ${!n.read ? `<button type="button" class="notif-action-btn notif-action-muted" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 12px; font-weight: 500;">Sudah dibaca</span>`}
               </div>
             </div>
           </div>

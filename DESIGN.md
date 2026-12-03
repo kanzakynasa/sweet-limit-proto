@@ -22,9 +22,9 @@ Semua warna UI wajib merujuk pada CSS custom properties di `:root` (tanpa hex in
 
 | Role | Token | Hex | Penggunaan |
 | --- | --- | --- | --- |
-| Primary Accent | `--primary` | `#059669` | Aksi utama, status aktif, seri data aman |
-| Primary Hover | `--primary-hover` | `#047857` | Hover tombol utama |
-| Primary Dark | `--primary-dark` | `#065F46` | Teks aksen ber-kontras tinggi (WCAG AA >= 4.5:1) |
+| Primary Accent | `--primary` | `#047857` | Aksi utama, tombol aktif (kontras putih `5.48:1` WCAG AA) |
+| Primary Hover | `--primary-hover` | `#065F46` | Hover tombol utama |
+| Primary Dark | `--primary-dark` | `#065F46` | Teks tautan & aksen ber-kontras tinggi (`7.68:1` pada putih) |
 | Primary Deep | `--primary-deep` | `#022C22` | Angka utama pada permukaan lembut |
 | Primary Soft | `--primary-soft` | `#ECFDF5` | Permukaan sorotan status aman / opsi aktif |
 | Primary Border | `--primary-border` | `#A7F3D0` | Border halus untuk sorotan aman |
@@ -33,11 +33,11 @@ Semua warna UI wajib merujuk pada CSS custom properties di `:root` (tanpa hex in
 | Subtle Surface | `--bg-subtle` | `#F1F5F9` | Segmented track, chip netral, hover baris |
 | Ink Primary | `--text-main` | `#0F172A` | Judul, angka utama |
 | Ink Secondary | `--text-body` | `#334155` | Teks isi |
-| Ink Muted | `--text-muted` | `#64748B` | Metadata, sublabel (kontras >= 4.5:1 pada putih) |
+| Ink Muted | `--text-muted` | `#475569` | Metadata, sublabel (kontras `6.9:1` pada `#F1F5F9`) |
 | Border Default | `--border-card` | `#E2E8F0` | Pemisah kartu & input |
 | Semantic Warning | `--warning` / `--warning-bg` | `#B45309` / `#FFFBEB` | Asupan sedang / mendekati batas |
-| Semantic Danger | `--danger` / `--danger-bg` | `#DC2626` / `#FEF2F2` | Melebihi batas harian / gula tinggi |
-| Semantic Info | `--info` / `--info-bg` | `#1D4ED8` / `#EFF6FF` | Informasi regulasi / satuan |
+| Semantic Danger | `--danger` / `--danger-bg` | `#B91C1C` / `#FEF2F2` | Melebihi batas harian / gula tinggi (`5.89:1` pada `#FEF2F2`) |
+| Semantic Info | `--info` / `--info-bg` | `#0369A1` / `#F0F9FF` | Informasi regulasi / satuan |
 
 ## Typography
 - **Heading / UI:** `Plus Jakarta Sans` (weight `500`, `600`, `700` untuk angka/judul utama; hindari `800` berlebihan).
