@@ -588,12 +588,13 @@
             <div class="scan-mode-bar" role="tablist" aria-label="Mode pemindaian kamera">
               <button type="button" class="scan-mode-btn active" id="scanModeBarcode" onclick="setSmartScanMode('barcode')" role="tab" aria-selected="true">Barcode / QR</button>
               <button type="button" class="scan-mode-btn" id="scanModeBpom" onclick="setSmartScanMode('bpom')" role="tab" aria-selected="false">Label BPOM</button>
-              <button type="button" class="scan-mode-btn" id="scanModeSample" onclick="setSmartScanMode('sample')" role="tab" aria-selected="false">Sampel Uji</button>
+              <button type="button" class="scan-mode-btn" id="scanModePhoto" onclick="setSmartScanMode('photo')" role="tab" aria-selected="false">Foto / Galeri</button>
             </div>
 
             <!-- Live Camera Viewfinder -->
             <div class="camera-viewfinder-bg" id="cameraViewfinder">
               <video id="smartScanVideo" class="camera-live-video" autoplay playsinline muted></video>
+              <img id="smartScanPreviewImg" class="camera-preview-img" alt="Pratinjau foto tabel nutrisi atau komposisi gula">
               <canvas id="smartScanCanvas" class="camera-capture-canvas" aria-hidden="true"></canvas>
 
               <div class="viewfinder-corners-glow">
@@ -604,7 +605,7 @@
               <div class="scan-loading-overlay" id="scanLoadingOverlay" role="status" aria-live="polite" aria-busy="true">
                 <div class="scan-spinner" aria-hidden="true"></div>
                 <div id="scanLoadingTitle" class="scan-loading-title">Membaca Tabel Informasi Nilai Gizi...</div>
-                <div id="scanLoadingSub" class="scan-loading-sub">Mendeteksi takaran saji &amp; total gula kemasan</div>
+                <div id="scanLoadingSub" class="scan-loading-sub">Mendeteksi takaran saji, total gula &amp; komposisi pemanis</div>
               </div>
 
               <!-- Top Helper Overlay -->
@@ -619,28 +620,41 @@
               <div class="camera-start-prompt" id="cameraStartPrompt">
                 <div class="camera-prompt-title" id="cameraPromptTitle">Gunakan Kamera Smartphone Anda</div>
                 <p class="camera-prompt-desc" id="cameraPromptDesc">
-                  Izinkan akses kamera untuk memindai barcode produk kemasan (EAN-13 / QR) dan tabel Informasi Nilai Gizi BPOM secara langsung.
+                  Izinkan akses kamera untuk memindai barcode kemasan (EAN-13 / QR), tabel Informasi Nilai Gizi BPOM, atau komposisi bahan gula.
                 </p>
                 <div class="camera-prompt-actions">
                   <button type="button" class="scan-primary-btn" id="startCameraBtn" onclick="startSmartScanCamera()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     Aktifkan Kamera
                   </button>
-                  <button type="button" class="scan-secondary-btn" onclick="triggerPhotoInput()">
+                  <button type="button" class="scan-secondary-btn" onclick="setSmartScanMode('photo')">
                     Foto / Galeri
                   </button>
                 </div>
               </div>
 
-              <!-- Demo Sample Switcher (Shown in Sampel Uji mode) -->
-              <div class="scan-sample-drawer" id="scanSampleDrawer" style="display: none;">
-                <label for="scanSampleSelect" class="scan-sample-label">Pilih Sampel Produk Uji:</label>
-                <select id="scanSampleSelect" class="scan-sample-select" onchange="switchScanSample(this.value)">
-                  <option value="prod-apple-tea">Teh Rasa Apel 350ml (Tinggi Gula - 24g)</option>
-                  <option value="prod-jasmine-tea" selected>Minuman Teh Melati Kotak 250ml (Sedang - 18g)</option>
-                  <option value="prod-boba-brown">Teh Susu Boba Sedang (Over Limit - 27g)</option>
-                  <option value="prod-soda-can">Minuman Soda Berkarbonasi 330ml (Tinggi - 35g)</option>
-                </select>
+              <!-- Capture Photo / Import Gallery Drawer (Shown in Foto / Galeri mode) -->
+              <div class="scan-photo-drawer" id="scanPhotoDrawer" style="display: none;">
+                <div id="scanPhotoEmptyPrompt">
+                  <div class="camera-prompt-title">Capture Tabel Nutrisi atau Komposisi Gula</div>
+                  <p class="camera-prompt-desc">
+                    Potret langsung tabel <strong>Informasi Nilai Gizi</strong> / daftar <strong>Komposisi</strong> kemasan, atau impor foto dari galeri HP Anda untuk membaca kadar gula &amp; bahan pemanisnya.
+                  </p>
+                  <div class="camera-prompt-actions">
+                    <button type="button" class="scan-primary-btn" id="capturePhotoModeBtn" onclick="triggerCameraCapture()">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                      Ambil Foto
+                    </button>
+                    <button type="button" class="scan-secondary-btn" id="importGalleryModeBtn" onclick="triggerGalleryImport()">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      Import Galeri
+                    </button>
+                  </div>
+                </div>
+                <div class="scan-photo-preview-bar" id="scanPhotoPreviewBar" style="display: none;">
+                  <button type="button" class="scan-primary-btn scan-mini-action" onclick="reanalyzeCapturedPhoto()">Analisis Ulang</button>
+                  <button type="button" class="scan-secondary-btn scan-mini-action" onclick="clearCapturedPhotoPreview()">Ganti Foto</button>
+                </div>
               </div>
 
               <!-- Bottom Live Detection Tags -->
@@ -655,8 +669,9 @@
               </div>
             </div>
 
-            <!-- Hidden native camera / gallery file picker (works on all mobile browsers) -->
-            <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" class="sr-only-input" onchange="handleScanPhotoUpload(event)">
+            <!-- Separate hidden inputs: native camera capture vs gallery photo import -->
+            <input type="file" id="scanCameraCaptureInput" accept="image/*" capture="environment" class="sr-only-input" onchange="handleScanPhotoUpload(event)">
+            <input type="file" id="scanGalleryInput" accept="image/*" class="sr-only-input" onchange="handleScanPhotoUpload(event)">
 
             <!-- Instant Scan Result Card -->
             <div class="camera-bottom-sheet" id="instantScanResultCard">
@@ -666,7 +681,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
                   </div>
                   <div class="scan-result-titles">
-                    <span id="scanSourceBadge" class="scan-source-label">Siap Pindai • Sampel Default</span>
+                    <span id="scanSourceBadge" class="scan-source-label">Siap Pindai • Barcode / BPOM</span>
                     <h2 class="scan-product-heading" id="scanProductName">Minuman Teh Melati Kotak 250ml</h2>
                   </div>
                 </div>
@@ -678,21 +693,31 @@
                 <span id="scanServingText">250 ml (1 sajian)</span>
               </div>
 
-              <button type="button" class="btn-primary" onclick="viewScannedProductDetail()">
-                Lihat Analisis Lengkap
-              </button>
+              <div class="scan-ingredients-strip" id="scanIngredientsStrip" style="display: none;">
+                <span class="scan-ingredients-label">Kandungan gula terdeteksi:</span>
+                <span id="scanIngredientsText"></span>
+              </div>
+
+              <div class="scan-result-actions">
+                <button type="button" class="btn-secondary scan-edit-ocr-btn" id="scanEditOcrBtn" onclick="openOcrReviewModal()" style="display: none;">
+                  Koreksi
+                </button>
+                <button type="button" class="btn-primary" onclick="viewScannedProductDetail()">
+                  Lihat Analisis Lengkap
+                </button>
+              </div>
             </div>
 
             <!-- Camera Action Buttons -->
             <div class="scan-controls-bar">
-              <button type="button" class="scan-control-item" onclick="triggerPhotoInput()">
+              <button type="button" class="scan-control-item" onclick="triggerGalleryImport()">
                 <div class="scan-control-circle">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 </div>
-                <span>Foto / Galeri</span>
+                <span>Import Galeri</span>
               </button>
 
-              <button type="button" id="scanShutterBtn" class="scan-shutter-btn" onclick="handleSmartScanShutter()" aria-label="Pindai kemasan sekarang">
+              <button type="button" id="scanShutterBtn" class="scan-shutter-btn" onclick="handleSmartScanShutter()" aria-label="Ambil gambar atau pindai kemasan sekarang">
                 <div class="scan-shutter-inner"></div>
               </button>
 
@@ -830,6 +855,16 @@
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <!-- Detected Sugar & Sweetener Ingredients Card (from Nutrition/Komposisi OCR) -->
+              <div class="card-clean" id="prodIngredientsCard" style="display: none; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                  <strong style="font-size: 13.5px; color: var(--text-main);">Bahan &amp; Pemanis Terdeteksi</strong>
+                  <span id="prodIngredientsCountBadge" class="pill-badge pill-warning">0 Bahan</span>
+                </div>
+                <div id="prodIngredientsList" class="ingredients-chip-list"></div>
+                <p id="prodIngredientsNote" style="font-size: 11.5px; color: var(--text-muted); line-height: 1.45; margin-top: 8px;"></p>
               </div>
 
               <!-- Healthy Alternatives -->
@@ -1543,6 +1578,71 @@
         <div class="app-dialog-actions">
           <button type="button" class="btn-secondary" onclick="closeBarcodeLookupModal(); openManualLogModal();">Catat Manual</button>
           <button type="submit" class="btn-primary">Cari Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       MODAL: REVIEW & EDIT OCR NUTRITION / KOMPOSISI
+       ========================================== -->
+  <div class="modal-overlay" id="ocrReviewModal" role="dialog" aria-modal="true" aria-labelledby="ocrReviewTitle">
+    <div class="modal-content">
+      <button type="button" class="modal-close-btn" onclick="closeOcrReviewModal()" aria-label="Tutup tinjauan hasil OCR"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h3 id="ocrReviewTitle" style="font-family: var(--font-heading); font-size: 17px; font-weight: 700; margin-bottom: 4px; padding-right: 48px;">Konfirmasi Hasil Pindai Foto</h3>
+      <p id="ocrReviewSubtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45; padding-right: 44px;">
+        Periksa atau koreksi angka dari tabel Informasi Nilai Gizi &amp; bahan pemanis yang terbaca dari foto Anda.
+      </p>
+
+      <div id="ocrReviewIngredientsWrap" style="display: none; margin-bottom: 12px;">
+        <div class="form-label">Bahan Kandungan Gula / Pemanis Terbaca</div>
+        <div id="ocrReviewIngredientsList" class="ingredients-chip-list"></div>
+      </div>
+
+      <form id="ocrReviewForm" onsubmit="handleOcrReviewSubmit(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="ocrReviewName">Nama Produk / Kemasan</label>
+          <input type="text" class="form-input" id="ocrReviewName" placeholder="Contoh: Teh Melati Botol 350ml" required>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ocrReviewSugar">Gula Total (gram)</label>
+            <input type="number" step="0.1" min="0" max="200" class="form-input" id="ocrReviewSugar" placeholder="Mis. 18.0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ocrReviewServing">Takaran Saji</label>
+            <input type="text" class="form-input" id="ocrReviewServing" placeholder="Mis. 250 ml">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="ocrReviewCalories">Energi Total (kkal)</label>
+            <input type="number" min="0" max="3000" class="form-input" id="ocrReviewCalories" placeholder="Opsional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ocrReviewSodium">Natrium (mg)</label>
+            <input type="number" min="0" max="5000" class="form-input" id="ocrReviewSodium" placeholder="Opsional">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ocrReviewBpom">Nomor Izin BPOM RI (Opsional)</label>
+          <input type="text" class="form-input" id="ocrReviewBpom" placeholder="Contoh: BPOM RI MD 268310023295">
+        </div>
+
+        <details id="ocrRawTextDetails" class="ocr-raw-details" style="display: none;">
+          <summary class="ocr-raw-summary">Lihat teks mentah hasil OCR foto</summary>
+          <pre id="ocrRawTextPre" class="ocr-raw-pre"></pre>
+        </details>
+
+        <div id="ocrReviewError" class="form-error-msg" role="alert"></div>
+
+        <div class="app-dialog-actions">
+          <button type="button" class="btn-secondary" onclick="closeOcrReviewModal()">Batal</button>
+          <button type="submit" class="btn-primary">Terapkan &amp; Analisis</button>
         </div>
       </form>
     </div>
