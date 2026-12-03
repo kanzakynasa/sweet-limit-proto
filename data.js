@@ -103,18 +103,51 @@ const INITIAL_DATA = {
       sugar: 3.5,
       serving: "45g",
       level: "Rendah",
-      color: "#10B981"
+      color: "#059669"
+    },
+    {
+      id: "log-7",
+      name: "Saus Teriyaki Kemasan (2 sdm)",
+      brand: "Dapur Nusantara",
+      time: "19:00 WIB",
+      date: "2024-05-19",
+      dayGroup: "Minggu Ini",
+      category: "bumbu",
+      sugar: 6.0,
+      serving: "30ml",
+      level: "Rendah",
+      color: "#059669"
+    },
+    {
+      id: "log-8",
+      name: "Teh Tarik Kaleng 240ml",
+      brand: "Kopi & Teh Nusantara",
+      time: "15:10 WIB",
+      date: "2024-05-09",
+      dayGroup: "Awal Bulan",
+      category: "minuman",
+      sugar: 21.0,
+      serving: "240ml",
+      level: "Tinggi",
+      color: "#DC2626"
     }
   ],
 
   weeklyTrend: [
     { day: "Sen", date: "16 Mei", sugar: 16.0, status: "safe" },
     { day: "Sel", date: "17 Mei", sugar: 19.0, status: "safe" },
-    { day: "Rab", date: "18 Mei", sugar: 34.0, status: "over", note: "Rabu 18 Mei: 34g (+4g over limit)" },
+    { day: "Rab", date: "18 Mei", sugar: 34.0, status: "over", note: "Rabu 18 Mei: 34.0g (+4.0g di atas batas 30g)" },
     { day: "Kam", date: "19 Mei", sugar: 22.0, status: "safe" },
     { day: "Jum", date: "20 Mei", sugar: 18.5, status: "safe" },
     { day: "Sab", date: "21 Mei", sugar: 18.0, status: "safe" },
     { day: "Min", date: "22 Mei", sugar: 16.5, status: "safe" }
+  ],
+
+  monthlyTrend: [
+    { day: "M1", date: "1–7 Mei", avgDaily: 24.2, totalSugar: 169.4, safeDays: 5, totalDays: 7 },
+    { day: "M2", date: "8–14 Mei", avgDaily: 21.8, totalSugar: 152.6, safeDays: 6, totalDays: 7 },
+    { day: "M3", date: "15–21 Mei", avgDaily: 20.6, totalSugar: 144.0, safeDays: 6, totalDays: 7 },
+    { day: "M4", date: "22–24 Mei", avgDaily: 18.5, totalSugar: 55.5, safeDays: 3, totalDays: 3 }
   ],
 
   productsCatalog: [
@@ -303,6 +336,22 @@ const INITIAL_DATA = {
     }
   ]
 };
+
+// Self-check data integrity assertions
+const _todaySum = INITIAL_DATA.historyItems
+  .filter(item => item.dayGroup === "Hari Ini")
+  .reduce((acc, item) => acc + item.sugar, 0);
+INITIAL_DATA.todayStats.consumed = Number(_todaySum.toFixed(1));
+
+const _weeklySum = INITIAL_DATA.weeklyTrend.reduce((acc, d) => acc + d.sugar, 0);
+console.assert(
+  Math.abs(INITIAL_DATA.todayStats.consumed - 20.5) < 0.01,
+  `Today consumed sum mismatch: ${INITIAL_DATA.todayStats.consumed}`
+);
+console.assert(
+  Math.abs(_weeklySum - 144.0) < 0.01,
+  `Weekly trend sum mismatch: ${_weeklySum}`
+);
 
 // Expose globally
 window.SWEET_LIMIT_DATA = INITIAL_DATA;
