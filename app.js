@@ -815,11 +815,11 @@ function renderHomeDashboard() {
           <div class="log-item-card">
             <button type="button" class="log-item-main" onclick="inspectHistoryItem('${escapeHtml(item.id)}')" aria-label="Lihat detail ${escapeHtml(item.name)}">
               <div class="log-item-left">
-                <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <div class="log-icon-thumb">
                   ${svgIcon}
                 </div>
                 <div class="log-item-details">
-                  <h5>${escapeHtml(item.name)}</h5>
+                  <h3>${escapeHtml(item.name)}</h3>
                   <div class="log-item-meta">
                     <span>${escapeHtml(item.time)}</span>
                     <span>•</span>
@@ -1068,17 +1068,17 @@ function loadProductAnalysisScreen(prod) {
   const altContainer = document.getElementById('prodAlternativesContainer');
   if (altContainer && Array.isArray(prod.alternatives)) {
     altContainer.innerHTML = prod.alternatives.map(alt => `
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="log-icon-thumb" style="background: #ECFDF5; color: var(--primary); width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+      <div class="alt-item-row">
+        <div class="alt-item-left">
+          <div class="alt-item-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           </div>
           <div>
-            <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">${escapeHtml(alt.name)}</div>
-            <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(alt.desc)}</div>
+            <div class="alt-item-title">${escapeHtml(alt.name)}</div>
+            <div class="alt-item-desc">${escapeHtml(alt.desc)}</div>
           </div>
         </div>
-        <span class="pill-badge pill-success" style="font-size: 11px; font-weight: 700;">${escapeHtml(alt.sugar)}</span>
+        <span class="pill-badge pill-success">${escapeHtml(alt.sugar)}</span>
       </div>
     `).join('');
   }
@@ -1393,15 +1393,16 @@ function renderHistoryScreen() {
   container.innerHTML = Object.entries(groups).map(([groupName, items]) => {
     const totalSugar = items.reduce((acc, cur) => acc + cur.sugar, 0);
     const dateSubtext = groupDates[groupName] || items[0]?.date || '';
+    const isToday = groupName === 'Hari Ini';
     return `
-      <div style="margin-bottom: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <span style="width: 7px; height: 7px; border-radius: 50%; background: ${groupName === 'Hari Ini' ? 'var(--primary)' : '#94A3B8'};"></span>
-            <strong style="font-size: 13px; font-weight: 700; color: var(--text-main);">${escapeHtml(groupName)}</strong>
-            <span style="font-size: 11px; color: var(--text-muted);">${escapeHtml(dateSubtext)}</span>
+      <div class="history-group-block">
+        <div class="history-group-header">
+          <div class="history-group-title-wrap">
+            <span class="history-group-dot ${isToday ? 'is-today' : ''}"></span>
+            <h2 class="history-group-title">${escapeHtml(groupName)}</h2>
+            <span class="history-group-date">${escapeHtml(dateSubtext)}</span>
           </div>
-          <span style="font-size: 11.5px; color: ${groupName === 'Hari Ini' ? 'var(--primary-dark)' : 'var(--text-muted)'}; font-weight: 700;">Total: ${formatSugar(totalSugar)}</span>
+          <span class="history-group-total ${isToday ? 'is-today' : ''}">Total: ${formatSugar(totalSugar)}</span>
         </div>
         ${items.map(item => {
           const svgIcon = getProductSvgIcon(item.name, item.category);
@@ -1410,11 +1411,11 @@ function renderHistoryScreen() {
             <div class="log-item-card">
               <button type="button" class="log-item-main" onclick="inspectHistoryItem('${escapeHtml(item.id)}')" aria-label="Lihat detail ${escapeHtml(item.name)}">
                 <div class="log-item-left">
-                  <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div class="log-icon-thumb">
                     ${svgIcon}
                   </div>
                   <div class="log-item-details">
-                    <h5>${escapeHtml(item.name)}</h5>
+                    <h3>${escapeHtml(item.name)}</h3>
                     <div class="log-item-meta">
                       <span>${escapeHtml(item.serving)}</span>
                       <span>•</span>
@@ -1631,20 +1632,20 @@ function renderNotificationsScreen() {
 
         return `
           <div class="notif-item-card" style="opacity: ${n.read ? '0.78' : '1'};">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="notif-header-row">
+              <div class="notif-title-wrap">
                 <span style="display: flex; align-items: center; color: ${iconColor};">${svgIcon}</span>
-                <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-main);">${escapeHtml(n.title)}</h5>
-                ${!n.read ? `<span aria-label="Belum dibaca" style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></span>` : ''}
+                <h3 class="notif-title">${escapeHtml(n.title)}</h3>
+                ${!n.read ? `<span aria-label="Belum dibaca" class="notif-unread-dot"></span>` : ''}
               </div>
-              <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(n.time)}</span>
+              <span class="notif-time">${escapeHtml(n.time)}</span>
             </div>
-            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 4px;">${escapeHtml(n.body || n.desc || "")}</p>
+            <p class="notif-body">${escapeHtml(n.body || n.desc || "")}</p>
             <div class="notif-card-footer">
               <div><span class="pill-badge pill-neutral">${escapeHtml(n.tag)}</span></div>
               <div class="notif-card-actions">
                 <button type="button" class="notif-action-btn notif-action-primary" onclick="handleNotificationAction('${escapeHtml(n.id)}')">${escapeHtml(n.actionText || 'Buka')}</button>
-                ${!n.read ? `<button type="button" class="notif-action-btn notif-action-muted" onclick="markNotificationRead('${escapeHtml(n.id)}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 12px; font-weight: 500;">Sudah dibaca</span>`}
+                ${!n.read ? `<button type="button" class="notif-action-btn notif-action-muted" onclick="markNotificationRead('${escapeHtml(n.id)}')">Tandai Dibaca</button>` : `<span class="notif-read-label">Sudah dibaca</span>`}
               </div>
             </div>
           </div>
@@ -1658,8 +1659,8 @@ function renderNotificationsScreen() {
     schContainer.innerHTML = appState.schedules.map(s => `
       <div class="setting-list-row" style="padding: 10px 0;">
         <div>
-          <div style="font-size: 12.5px; font-weight: 600;">${escapeHtml(s.name)}</div>
-          <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(s.desc)}</div>
+          <div class="schedule-row-title">${escapeHtml(s.name)}</div>
+          <div class="schedule-row-desc">${escapeHtml(s.desc)}</div>
         </div>
         <label class="toggle-switch-ios">
           <input type="checkbox" aria-label="${escapeHtml(s.name)}" ${s.active ? 'checked' : ''} onchange="toggleSchedule('${escapeHtml(s.id)}', this.checked)">
@@ -1782,8 +1783,8 @@ function renderProfileWatchlist() {
     container.innerHTML = `
       <div class="watchlist-empty">
         <div>
-          <div style="font-size: 12.5px; font-weight: 600; color: var(--text-main);">Belum ada produk dipantau</div>
-          <div style="font-size: 11.5px; color: var(--text-muted);">Simpan produk dari Analisis Produk untuk membandingkan kadar gulanya.</div>
+          <div class="watchlist-item-title">Belum ada produk dipantau</div>
+          <div class="watchlist-item-sub">Simpan produk dari Analisis Produk untuk membandingkan kadar gulanya.</div>
         </div>
         <button type="button" class="watchlist-empty-btn" onclick="navigateTo('screen-smartscan')">Pindai</button>
       </div>
@@ -1794,9 +1795,9 @@ function renderProfileWatchlist() {
   container.innerHTML = savedProducts.map(prod => `
     <div class="watchlist-row">
       <button type="button" class="watchlist-open-btn" onclick="openWatchlistProduct('${escapeHtml(prod.id)}')" aria-label="Buka analisis ${escapeHtml(prod.name)}">
-        <div style="min-width: 0;">
-          <div style="font-size: 13px; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(prod.name)}</div>
-          <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(prod.servingSize)} • ${escapeHtml(formatSugar(prod.sugarPerServing))} gula</div>
+        <div class="profile-row-body">
+          <div class="watchlist-item-title">${escapeHtml(prod.name)}</div>
+          <div class="watchlist-item-sub">${escapeHtml(prod.servingSize)} • ${escapeHtml(formatSugar(prod.sugarPerServing))} gula</div>
         </div>
         <span class="pill-badge ${prod.sugarPerServing > 20 ? 'pill-danger' : (prod.sugarPerServing > 10 ? 'pill-warning' : 'pill-success')}">${escapeHtml(formatSugar(prod.sugarPerServing))}</span>
       </button>

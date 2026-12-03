@@ -84,7 +84,7 @@ html, body {
   width: 100%;
   height: 100%;
   min-height: 100dvh;
-  background: #0B1120;
+  background: #E8EDF3;
   font-family: var(--font-body);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
@@ -102,24 +102,25 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0;
+  padding: 20px 16px;
   margin: 0;
-  background: #0B1120;
+  background: #E8EDF3;
   box-sizing: border-box;
 }
 
 .device-container {
   width: 100%;
   max-width: 412px;
-  height: 100dvh;
-  max-height: 900px;
+  height: calc(100dvh - 40px);
+  max-height: 860px;
   background: var(--bg-surface);
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: 36px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
   margin: auto;
   box-sizing: border-box;
 }
@@ -227,6 +228,16 @@ html, body {
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: -0.2px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1.ocr-tag-capsule {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .screen-header-brand {
@@ -861,6 +872,7 @@ html, body {
   flex: 1;
 }
 
+.log-item-details h3,
 .log-item-details h5 {
   font-family: var(--font-heading);
   font-size: 13px;
@@ -869,6 +881,226 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin: 0;
+}
+
+.log-icon-thumb {
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.history-group-block {
+  margin-bottom: 14px;
+}
+
+.history-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.history-group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-group-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94A3B8;
+  flex-shrink: 0;
+}
+
+.history-group-dot.is-today {
+  background: var(--primary);
+}
+
+.history-group-title {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.history-group-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.history-group-total {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.history-group-total.is-today {
+  color: var(--primary-dark);
+}
+
+.notif-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.notif-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-title {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.notif-unread-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.notif-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.notif-body {
+  font-size: 12px;
+  color: var(--text-body);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
+.notif-read-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.alt-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+}
+
+.alt-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alt-item-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alt-item-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.alt-item-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.profile-section-block {
+  margin-bottom: 16px;
+}
+
+.profile-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 4px 8px;
+}
+
+.profile-group-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0 4px 8px;
+}
+
+.profile-section-header .profile-group-heading {
+  margin: 0;
+}
+
+.profile-card-list {
+  padding: 4px 16px;
+}
+
+.profile-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-row-title {
+  font-size: 13px;
+  display: block;
+  color: var(--text-main);
+}
+
+.profile-row-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.watchlist-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watchlist-item-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.schedule-row-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.schedule-row-desc {
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .log-delete-btn {
@@ -1424,6 +1656,8 @@ input:checked + .toggle-track:before {
   width: 40px;
   height: 40px;
   border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
   display: flex;
   align-items: center;
   justify-content: center;
