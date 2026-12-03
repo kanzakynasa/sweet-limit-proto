@@ -504,7 +504,7 @@
                 <div class="sugar-donut-center-info" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                   <div class="sugar-big-value" style="display: flex; align-items: baseline; justify-content: center; line-height: 1;">
                     <span id="sugarConsumedVal" style="font-family: var(--font-heading); font-size: 36px; font-weight: 700; color: var(--text-main);">20.5</span>
-                    <span class="sugar-big-unit" style="font-size: 16px; font-weight: 600; color: var(--text-muted); margin-left: 2px;">g</span>
+                    <span id="sugarConsumedUnit" class="sugar-big-unit" style="font-size: 16px; font-weight: 600; color: var(--text-muted); margin-left: 2px;">g</span>
                   </div>
                   <div class="sugar-sub-target" style="font-size: 12px; color: var(--text-muted); margin: 4px 0 6px;">dari batas <strong id="sugarTargetVal" style="color: var(--text-main);">30.0 g</strong></div>
                   <span class="pill-badge pill-success" id="sugarPercentVal">
@@ -1005,7 +1005,7 @@
               <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 4px;">
                 <div>
                   <span id="historyWeeklyTotal" style="font-family: var(--font-heading); font-size: 30px; font-weight: 700; color: var(--primary-deep);">144.0</span>
-                  <span style="font-size: 15px; font-weight: 600; color: var(--text-muted);">gram</span>
+                  <span id="historyWeeklyUnit" style="font-size: 15px; font-weight: 600; color: var(--text-muted);">gram</span>
                 </div>
                 <span id="historyWeeklyStatusBadge" class="pill-badge pill-success">6/7 Hari Aman</span>
               </div>
@@ -1085,7 +1085,7 @@
                 <div id="trendDisciplineVal" style="font-family: var(--font-heading); font-size: 22px; font-weight: 700; color: var(--primary-dark); margin: 4px 0;">
                   6 <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;">/ 7 Hari</span>
                 </div>
-                <div style="font-size: 11px; color: var(--text-muted);">Di bawah target 30.0 g</div>
+                <div id="trendDisciplineTargetNote" style="font-size: 11px; color: var(--text-muted);">Di bawah target 30.0 g</div>
               </div>
             </div>
 
@@ -1117,20 +1117,20 @@
               <div class="card-clean">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
                   <strong style="font-size: 13px; color: var(--text-main);">Penyumbang Gula Terbesar</strong>
-                  <span class="pill-badge pill-danger">65% Total</span>
+                  <span id="trendTopCategoryPct" class="pill-badge pill-danger">72% Total</span>
                 </div>
-                <p style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
-                  Minuman manis kemasan menyumbang 65% total asupan Anda minggu ini, terutama pada jam makan siang.
+                <p id="trendTopCategoryDesc" style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
+                  Minuman manis kemasan menyumbang porsi terbesar dari total catatan gula Anda.
                 </p>
               </div>
 
               <div class="card-clean">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
                   <strong style="font-size: 13px; color: var(--text-main);">Saran Pengurangan Harian</strong>
-                  <span class="pill-badge pill-success">Hemat ~90g/mgg</span>
+                  <span id="trendAdviceBadge" class="pill-badge pill-success">Hemat ~14.0 g/hari</span>
                 </div>
-                <p style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
-                  Mengganti 1 botol teh manis dengan air infusi buah atau teh tawar dapat memangkas sekitar 90g gula per minggu.
+                <p id="trendAdviceDesc" style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
+                  Mengganti minuman manis utama Anda dengan air putih atau teh tawar dapat memangkas asupan gula harian secara langsung.
                 </p>
               </div>
 
@@ -1261,7 +1261,7 @@
               <div style="display: flex; justify-content: space-between; align-items: baseline; background: var(--bg-surface); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 12px; border: 1px solid var(--border-card);">
                 <div>
                   <span id="profileDailyTargetText" style="font-family: var(--font-heading); font-size: 30px; font-weight: 700; color: var(--text-main);">30.0</span>
-                  <span style="font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 4px;">gram / hari</span>
+                  <span id="profileDailyTargetUnit" style="font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 4px;">gram / hari</span>
                 </div>
                 <span id="profileDailyTargetSpoons" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">≈ 2.5 sdm</span>
               </div>
@@ -1311,6 +1311,16 @@
                     <span style="font-size: 11.5px; color: var(--text-muted);">Ketuk untuk ubah: Gram / Sendok Teh / Sendok Makan</span>
                   </div>
                   <span id="profileUnitBadge" class="pill-badge pill-success">Gram (g)</span>
+                </button>
+                <button type="button" class="profile-menu-row" onclick="resetDemoData()">
+                  <div class="profile-menu-icon" style="background: var(--bg-subtle); color: var(--text-body);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  </div>
+                  <div style="flex: 1;">
+                    <strong style="font-size: 13px; display: block; color: var(--text-main);">Reset Data Prototipe</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Kembalikan riwayat, target, dan pengaturan ke awal</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="1.75"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
               </div>
             </div>

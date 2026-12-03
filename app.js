@@ -39,27 +39,151 @@ function getNotifSvgIcon(title, tag) {
  * Handles Routing, State, Real-time calculations, and UI interactions
  */
 
-// App State
-let appState = {
-  activeScreen: "screen-home",
-  previousScreen: null,
-  authMode: "login",
-  user: { ...window.SWEET_LIMIT_DATA.user },
-  todayStats: { ...window.SWEET_LIMIT_DATA.todayStats },
-  historyItems: window.SWEET_LIMIT_DATA.historyItems.map(item => ({ ...item })),
-  weeklyTrend: window.SWEET_LIMIT_DATA.weeklyTrend.map(item => ({ ...item })),
-  monthlyTrend: window.SWEET_LIMIT_DATA.monthlyTrend.map(item => ({ ...item })),
-  notifications: window.SWEET_LIMIT_DATA.notifications.map(item => ({ ...item })),
-  schedules: window.SWEET_LIMIT_DATA.schedules.map(item => ({ ...item })),
-  watchlist: [],
-  currentScannedProduct:
-    window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === "prod-jasmine-tea") ||
-    window.SWEET_LIMIT_DATA.productsCatalog[0],
-  activeCategoryFilter: "all",
-  activeTimeFilter: "week",
-  trendPeriod: "week",
-  selectedTrendIndex: 2
-};
+const STORAGE_KEY = "sweetlimits_state_v1";
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getUnitShort(unit = appState.user.unit) {
+  if (unit === "sdt") return "sdt";
+  if (unit === "sdm") return "sdm";
+  return "g";
+}
+
+function getUnitLong(unit = appState.user.unit) {
+  if (unit === "sdt") return "sendok teh";
+  if (unit === "sdm") return "sendok makan";
+  return "gram";
+}
+
+function convertSugar(grams, unit = appState.user.unit) {
+  const g = Number(grams || 0);
+  if (unit === "sdt") return g / 4;
+  if (unit === "sdm") return g / 12;
+  return g;
+}
+
+function formatSugarValue(grams, unit = appState.user.unit) {
+  return convertSugar(grams, unit).toFixed(1);
+}
+
+function formatSugar(grams, unit = appState.user.unit) {
+  return `${formatSugarValue(grams, unit)} ${getUnitShort(unit)}`;
+}
+
+function createInitialAppState() {
+  return {
+    activeScreen: "screen-home",
+    previousScreen: null,
+    authMode: "login",
+    user: { ...window.SWEET_LIMIT_DATA.user },
+    todayStats: { ...window.SWEET_LIMIT_DATA.todayStats },
+    historyItems: window.SWEET_LIMIT_DATA.historyItems.map(item => ({ ...item })),
+    weeklyTrend: window.SWEET_LIMIT_DATA.weeklyTrend.map(item => ({ ...item })),
+    monthlyTrend: window.SWEET_LIMIT_DATA.monthlyTrend.map(item => ({ ...item })),
+    notifications: window.SWEET_LIMIT_DATA.notifications.map(item => ({ ...item })),
+    schedules: window.SWEET_LIMIT_DATA.schedules.map(item => ({ ...item })),
+    watchlist: [],
+    currentScannedProduct:
+      window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === "prod-jasmine-tea") ||
+      window.SWEET_LIMIT_DATA.productsCatalog[0],
+    activeCategoryFilter: "all",
+    activeTimeFilter: "week",
+    trendPeriod: "week",
+    selectedTrendIndex: 2
+  };
+}
+
+let appState = createInitialAppState();
+
+function persistState() {
+  try {
+    const payload = {
+      user: appState.user,
+      todayStats: appState.todayStats,
+      historyItems: appState.historyItems,
+      notifications: appState.notifications,
+      schedules: appState.schedules,
+      watchlist: appState.watchlist
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+function loadPersistedState() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return;
+    if (saved.user && typeof saved.user === "object") {
+      appState.user = { ...appState.user, ...saved.user };
+    }
+    if (saved.todayStats && typeof saved.todayStats === "object") {
+      appState.todayStats = { ...appState.todayStats, ...saved.todayStats };
+    }
+    if (Array.isArray(saved.historyItems)) appState.historyItems = saved.historyItems;
+    if (Array.isArray(saved.notifications)) appState.notifications = saved.notifications;
+    if (Array.isArray(saved.schedules)) appState.schedules = saved.schedules;
+    if (Array.isArray(saved.watchlist)) appState.watchlist = saved.watchlist;
+    appState.todayStats.target = appState.user.dailyTarget || appState.todayStats.target || 30.0;
+  } catch (_) {
+    // Corrupted JSON falls back cleanly to initial state
+  }
+}
+
+function renderAllScreens() {
+  recomputeTodayConsumed();
+  switchScanSample(appState.currentScannedProduct.id);
+  loadProductAnalysisScreen(appState.currentScannedProduct);
+  renderHomeDashboard();
+  renderHistoryScreen();
+  renderTrendsScreen();
+  renderNotificationsScreen();
+  renderProfileScreen();
+  updateCalculatorSimulation();
+}
+
+function resetDemoData() {
+  openAppDialog({
+    title: "Reset Data Prototipe",
+    body: "Semua catatan manual, perubahan target, jadwal pengingat, dan daftar pantauan akan dikembalikan ke data awal.",
+    confirmLabel: "Reset Sekarang",
+    onConfirm: () => {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      const activeScreen = appState.activeScreen;
+      appState = createInitialAppState();
+      appState.activeScreen = activeScreen;
+      renderAllScreens();
+      showToast("Data prototipe dikembalikan ke kondisi awal.");
+    }
+  });
+}
+
+function getLiveWeeklyTrend() {
+  const baselineToday = window.SWEET_LIMIT_DATA.todayStats.consumed || 20.5;
+  const currentToday = recomputeTodayConsumed();
+  const delta = Number((currentToday - baselineToday).toFixed(1));
+  return appState.weeklyTrend.map((d, idx, arr) => {
+    if (idx === arr.length - 1 && Math.abs(delta) > 0.01) {
+      return {
+        ...d,
+        sugar: Number(Math.max(0, d.sugar + delta).toFixed(1))
+      };
+    }
+    return { ...d };
+  });
+}
 
 let lastFocusedElement = null;
 let activeDialogConfirmHandler = null;
@@ -70,7 +194,9 @@ function showToast(message, variant = "success") {
 
   const toast = document.createElement("div");
   toast.className = `app-toast ${variant === "warning" ? "toast-warning" : (variant === "danger" ? "toast-danger" : "")}`;
-  toast.innerHTML = `<span>${message}</span>`;
+  const span = document.createElement("span");
+  span.textContent = message;
+  toast.appendChild(span);
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -437,12 +563,9 @@ function savePersonalLimitAndGoHome() {
   };
   appState.user.title = focusTitles[focus] || 'Pola Sehat Rendah Gula';
 
-  renderHomeDashboard();
-  renderProfileScreen();
-  updateCalculatorSimulation();
-  renderHistoryScreen();
-  renderTrendsScreen();
-  showToast(`Target batas gula harian diperbarui menjadi ${limit.toFixed(1)} g.`);
+  renderAllScreens();
+  persistState();
+  showToast(`Target batas gula harian diperbarui menjadi ${formatSugar(limit)}.`);
   navigateTo('screen-home');
 }
 
@@ -476,6 +599,7 @@ function handleAuthSubmit(e) {
 
   if (appState.authMode === 'register') {
     appState.user.name = fullName;
+    persistState();
     showToast(`Akun ${fullName} dibuat. Lanjutkan atur target gula harian.`);
     navigateTo('screen-limit-settings');
     return;
@@ -628,24 +752,18 @@ function renderHomeDashboard() {
   const target = appState.todayStats.target || 30.0;
   const rawPercent = Math.round((consumed / target) * 100);
   const clampedPercent = Math.min(100, Math.max(0, rawPercent));
-  const remaining = Math.max(0, target - consumed).toFixed(1);
-  const spoons = (Number(remaining) / 12).toFixed(1);
 
-  // Text values
+  // Text values (respects global measuring unit)
   const consumedEl = document.getElementById('sugarConsumedVal');
+  const consumedUnitEl = document.getElementById('sugarConsumedUnit');
   const targetEl = document.getElementById('sugarTargetVal');
   const percentEl = document.getElementById('sugarPercentVal');
-  const ringPercentEl = document.getElementById('sugarCirclePercent');
-  const remainingEl = document.getElementById('quotaRemainingVal');
-  const spoonEl = document.getElementById('spoonEquivVal');
   const statusBadge = document.getElementById('sugarStatusBadge');
 
-  if (consumedEl) consumedEl.innerText = consumed.toFixed(1);
-  if (targetEl) targetEl.innerText = `${target.toFixed(1)} g`;
+  if (consumedEl) consumedEl.innerText = formatSugarValue(consumed);
+  if (consumedUnitEl) consumedUnitEl.innerText = getUnitShort();
+  if (targetEl) targetEl.innerText = formatSugar(target);
   if (percentEl) percentEl.innerText = `${rawPercent}% Terpakai`;
-  if (ringPercentEl) ringPercentEl.innerText = `${rawPercent}%`;
-  if (remainingEl) remainingEl.innerText = `${remaining} g`;
-  if (spoonEl) spoonEl.innerText = `~${spoons} sdm`;
 
   // Status Badge Logic
   if (statusBadge) {
@@ -668,12 +786,12 @@ function renderHomeDashboard() {
     const offset = circumference - (clampedPercent / 100) * circumference;
     circleFill.style.strokeDasharray = circumference.toFixed(1);
     circleFill.style.strokeDashoffset = offset.toFixed(1);
-    circleFill.style.stroke = rawPercent > 100 ? '#DC2626' : (rawPercent >= 75 ? '#D97706' : '#059669');
+    circleFill.style.stroke = rawPercent > 100 ? 'var(--danger)' : (rawPercent >= 75 ? 'var(--warning)' : 'var(--primary)');
   }
 
   updateHomeNotifDot();
 
-  // Render Today's Log (with proper empty state / R-27)
+  // Render Today's Log (XSS-safe + global unit + empty state)
   const container = document.getElementById('homeRecentLogsContainer');
   if (container) {
     const todayLogs = appState.historyItems.filter(item => item.dayGroup === 'Hari Ini');
@@ -701,16 +819,16 @@ function renderHomeDashboard() {
                 ${svgIcon}
               </div>
               <div class="log-item-details">
-                <h5>${item.name}</h5>
+                <h5>${escapeHtml(item.name)}</h5>
                 <div class="log-item-meta">
-                  <span>${item.time}</span>
+                  <span>${escapeHtml(item.time)}</span>
                   <span>•</span>
-                  <span class="pill-badge ${badgeClass}">${item.level}</span>
+                  <span class="pill-badge ${badgeClass}">${escapeHtml(item.level)}</span>
                 </div>
               </div>
             </div>
             <div class="log-sugar-amount">
-              <span class="val" style="color: ${sugarColor};">${item.sugar.toFixed(1)} g</span>
+              <span class="val" style="color: ${sugarColor};">${formatSugar(item.sugar)}</span>
               <span class="unit">gula</span>
             </div>
           </div>
@@ -740,14 +858,14 @@ function switchScanSample(productId) {
 
   if (ocrServing) ocrServing.innerText = `Takaran Saji: ${prod.servingSize}`;
   if (ocrSugar) {
-    ocrSugar.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg><span>Terbaca Jelas: Gula Total ${prod.sugarPerServing.toFixed(1)}g</span>`;
+    ocrSugar.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg><span>Terbaca Jelas: Gula Total ${escapeHtml(formatSugar(prod.sugarPerServing))}</span>`;
   }
   if (prodName) prodName.innerText = prod.name;
   if (sugarVal) {
-    sugarVal.innerText = `${prod.sugarPerServing.toFixed(1)}g Gula`;
+    sugarVal.innerText = `${formatSugar(prod.sugarPerServing)} Gula`;
     sugarVal.className = `pill-badge ${prod.sugarPerServing > 20 ? 'pill-danger' : (prod.sugarPerServing > 10 ? 'pill-warning' : 'pill-success')}`;
   }
-  if (percentText) percentText.innerText = `${pct}% dari batas harian (${target.toFixed(1)}g)`;
+  if (percentText) percentText.innerText = `${pct}% dari batas harian (${formatSugar(target)})`;
   if (servingText) servingText.innerText = prod.servingDetails;
 }
 
@@ -774,7 +892,7 @@ function triggerScanSimulation() {
       shutterBtn.removeAttribute('aria-busy');
     }
     const prod = appState.currentScannedProduct;
-    showToast(`Label gizi terbaca: ${prod ? prod.name : 'Produk'} (${prod ? prod.sugarPerServing.toFixed(1) : '18.0'}g gula).`);
+    showToast(`Label gizi terbaca: ${prod ? prod.name : 'Produk'} (${formatSugar(prod ? prod.sugarPerServing : 18.0)} gula).`);
   }, 800);
 }
 
@@ -826,6 +944,7 @@ function bookmarkProduct() {
     appState.watchlist.push(prod.id);
     showToast(`"${prod.name}" disimpan ke daftar pantauan.`);
   }
+  persistState();
   updateBookmarkUI(prod.id);
 }
 
@@ -836,7 +955,7 @@ function loadProductAnalysisScreen(prod) {
   const target = appState.todayStats.target || 30.0;
   const pct = Math.round((prod.sugarPerServing / target) * 100);
   const clampedPct = Math.min(100, pct);
-  const remainingFromTarget = Math.max(0, target - prod.sugarPerServing).toFixed(1);
+  const remainingFromTarget = Math.max(0, target - prod.sugarPerServing);
   const spoons = (prod.sugarPerServing / 4).toFixed(1);
   const isHigh = pct >= 70;
 
@@ -854,19 +973,19 @@ function loadProductAnalysisScreen(prod) {
   setText('prodAnalysisServing', `Takaran saji: ${prod.servingSize}`);
   setText('prodPackagingLabel', prod.packaging);
   setText('prodGradeText', prod.grade);
-  setText('prodSugarText', `${prod.sugarPerServing.toFixed(1)}g / sajian`);
-  setText('prodTargetSub', `Batas Harian Anda: ${target.toFixed(1)} g`);
+  setText('prodSugarText', `${formatSugar(prod.sugarPerServing)} / sajian`);
+  setText('prodTargetSub', `Batas Harian Anda: ${formatSugar(target)}`);
   setText('prodWarningPercent', `${pct}%`);
-  setText('prodSugarImpactLabel', `Produk ini: ${prod.sugarPerServing.toFixed(1)} g`);
+  setText('prodSugarImpactLabel', `Produk ini: ${formatSugar(prod.sugarPerServing)}`);
   setText(
     'prodRemainingAfterLabel',
     pct > 100
-      ? `Melebihi target ${(prod.sugarPerServing - target).toFixed(1)} g`
-      : `Sisa dari target: ${remainingFromTarget} g`
+      ? `Melebihi target ${formatSugar(prod.sugarPerServing - target)}`
+      : `Sisa dari target: ${formatSugar(remainingFromTarget)}`
   );
   setHtml(
     'prodWarningDesc',
-    `Mengandung <strong>${pct}% dari batas harian Anda (${target.toFixed(1)} g)</strong>. ${
+    `Mengandung <strong>${pct}% dari batas harian Anda (${escapeHtml(formatSugar(target))})</strong>. ${
       pct > 100
         ? 'Satu sajian sudah melewati batas gula harian Anda.'
         : pct >= 70
@@ -890,15 +1009,15 @@ function loadProductAnalysisScreen(prod) {
     pctEl.style.color = isHigh ? 'var(--danger)' : (pct >= 40 ? 'var(--warning)' : 'var(--primary)');
   }
 
-  // Nutrition Table
+  // Nutrition Table (BPOM label shows grams; total sugar respects global unit with gram ref when needed)
   setText('tableServing', prod.servingDetails);
-  setHtml('tableCalories', `${prod.calories} <span style="font-size: 11px; font-weight: 600;">kkal</span>`);
-  setHtml('tableSodium', `${prod.sodium} <span style="font-size: 11px; font-weight: 600;">mg</span>`);
-  setText('tableSugarTotal', `${prod.sugarPerServing.toFixed(1)} g`);
-  setText('tableSucrose', `${prod.sucrose.toFixed(1)} g`);
-  setText('tableGlucose', `${prod.naturalGlucose.toFixed(1)} g`);
+  setHtml('tableCalories', `${escapeHtml(prod.calories)} <span style="font-size: 11px; font-weight: 600;">kkal</span>`);
+  setHtml('tableSodium', `${escapeHtml(prod.sodium)} <span style="font-size: 11px; font-weight: 600;">mg</span>`);
+  setText('tableSugarTotal', formatSugar(prod.sugarPerServing));
+  setText('tableSucrose', formatSugar(prod.sucrose));
+  setText('tableGlucose', formatSugar(prod.naturalGlucose));
 
-  // Alternatives list
+  // Alternatives list (XSS-safe)
   const altContainer = document.getElementById('prodAlternativesContainer');
   if (altContainer && Array.isArray(prod.alternatives)) {
     altContainer.innerHTML = prod.alternatives.map(alt => `
@@ -908,11 +1027,11 @@ function loadProductAnalysisScreen(prod) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           </div>
           <div>
-            <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">${alt.name}</div>
-            <div style="font-size: 11px; color: var(--text-muted);">${alt.desc}</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">${escapeHtml(alt.name)}</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(alt.desc)}</div>
           </div>
         </div>
-        <span class="pill-badge pill-success" style="font-size: 11px; font-weight: 700;">${alt.sugar}</span>
+        <span class="pill-badge pill-success" style="font-size: 11px; font-weight: 700;">${escapeHtml(alt.sugar)}</span>
       </div>
     `).join('');
   }
@@ -941,12 +1060,9 @@ function addCurrentProductToTodayLog() {
   };
 
   appState.historyItems.unshift(newLog);
-  recomputeTodayConsumed();
-
-  renderHomeDashboard();
-  renderProfileScreen();
-  updateCalculatorSimulation();
-  showToast(`"${prod.name}" (+${prod.sugarPerServing.toFixed(1)}g gula) ditambahkan ke catatan hari ini.`);
+  persistState();
+  renderAllScreens();
+  showToast(`"${prod.name}" (+${formatSugar(prod.sugarPerServing)} gula) ditambahkan ke catatan hari ini.`);
   navigateTo('screen-home');
 }
 
@@ -967,8 +1083,10 @@ function updateCalculatorSimulation() {
   const remainingQuota = Math.max(0, target - consumed);
   const consumedPct = Math.round((consumed / target) * 100);
   const clampedUsedPct = Math.min(100, consumedPct);
+  const unitShort = getUnitShort();
+  const unitLong = getUnitLong();
 
-  // Sync top summary metrics with live todayStats
+  // Sync top summary metrics with live todayStats & global unit
   const targetValEl = document.getElementById('calcTargetVal');
   const consumedValEl = document.getElementById('calcConsumedVal');
   const consumedPctEl = document.getElementById('calcConsumedPct');
@@ -977,24 +1095,23 @@ function updateCalculatorSimulation() {
   const remainBarEl = document.getElementById('calcRemainBar');
   const targetMaxEl = document.getElementById('calcTargetMaxLabel');
 
-  if (targetValEl) targetValEl.innerHTML = `${target.toFixed(1)}<span style="font-size: 12px;">g</span>`;
-  if (consumedValEl) consumedValEl.innerHTML = `${consumed.toFixed(1)}<span style="font-size: 12px;">g</span>`;
+  if (targetValEl) targetValEl.innerHTML = `${formatSugarValue(target)}<span style="font-size: 12px;">${unitShort}</span>`;
+  if (consumedValEl) consumedValEl.innerHTML = `${formatSugarValue(consumed)}<span style="font-size: 12px;">${unitShort}</span>`;
   if (consumedPctEl) consumedPctEl.innerText = `${consumedPct}% Batas`;
-  if (remainingValEl) remainingValEl.innerHTML = `${remainingQuota.toFixed(1)}<span style="font-size: 12px;">g</span>`;
+  if (remainingValEl) remainingValEl.innerHTML = `${formatSugarValue(remainingQuota)}<span style="font-size: 12px;">${unitShort}</span>`;
   if (usedBarEl) usedBarEl.style.width = `${clampedUsedPct}%`;
   if (remainBarEl) remainBarEl.style.width = `${Math.max(0, 100 - clampedUsedPct)}%`;
-  if (targetMaxEl) targetMaxEl.innerText = `${target.toFixed(1)}g`;
+  if (targetMaxEl) targetMaxEl.innerText = formatSugar(target);
 
   const prodKey = document.getElementById('calcProductSelect')?.value || 'boba';
   const portion = parseFloat(document.getElementById('portionRangeSlider')?.value) || 1.5;
   const recipe = CALC_RECIPES[prodKey] || CALC_RECIPES.boba;
 
   const totalSugarNum = Number((recipe.baseSugar * portion).toFixed(1));
-  const totalSugar = totalSugarNum.toFixed(1);
   const totalMl = Math.round(recipe.baseMl * portion);
   const spoons = (totalSugarNum / 4).toFixed(1);
   const walkMinutes = Math.max(5, Math.round((totalSugarNum * 4) / 3.2));
-  const halfSugar = (totalSugarNum / 2).toFixed(1);
+  const halfSugarNum = totalSugarNum / 2;
 
   // Update labels
   const portionText = document.getElementById('portionValueText');
@@ -1003,10 +1120,14 @@ function updateCalculatorSimulation() {
   if (portionBadge) portionBadge.innerText = `Ukuran: ${totalMl} ${prodKey === 'donut' ? 'g' : 'ml'}`;
 
   const sugarNum = document.getElementById('calcEstimatedSugar');
-  if (sugarNum) sugarNum.innerHTML = `${totalSugar} <span style="font-size: 18px;">gram</span>`;
+  if (sugarNum) sugarNum.innerHTML = `${formatSugarValue(totalSugarNum)} <span style="font-size: 18px;">${unitLong}</span>`;
 
   const spoonEq = document.getElementById('calcSpoonEquivalent');
-  if (spoonEq) spoonEq.innerText = `Setara ~${spoons} sendok teh gula pasir`;
+  if (spoonEq) {
+    spoonEq.innerText = appState.user.unit === 'g'
+      ? `Setara ~${spoons} sendok teh gula pasir`
+      : `Setara ${totalSugarNum.toFixed(1)} gram gula (~${spoons} sdt)`;
+  }
 
   const burnEl = document.getElementById('calcBurnAdvice');
   if (burnEl) {
@@ -1014,12 +1135,12 @@ function updateCalculatorSimulation() {
   }
   const altEl = document.getElementById('calcAltAdvice');
   if (altEl) {
-    altEl.innerHTML = `<strong>Saran Alternatif:</strong> Pilih opsi 50% lebih sedikit gula (~${halfSugar}g gula).`;
+    altEl.innerHTML = `<strong>Saran Alternatif:</strong> Pilih opsi 50% lebih sedikit gula (~${escapeHtml(formatSugar(halfSugarNum))} gula).`;
   }
 
   // Warning thresholds (numeric comparison)
   const isOver = totalSugarNum > remainingQuota;
-  const overAmount = Math.max(0, totalSugarNum - remainingQuota).toFixed(1);
+  const overAmount = Math.max(0, totalSugarNum - remainingQuota);
 
   const container = document.getElementById('calcResultContainer');
   const pill = document.getElementById('calcWarningPill');
@@ -1044,7 +1165,7 @@ function updateCalculatorSimulation() {
     if (ringText) ringText.innerText = "LEBIH";
     if (msg) {
       msg.style.color = 'var(--danger)';
-      msg.innerHTML = `<strong>Melebihi Jatah Aman Harian.</strong> Melebihi sisa kuota hari ini (${remainingQuota.toFixed(1)}g) sebesar ${overAmount} gram.`;
+      msg.innerHTML = `<strong>Melebihi Jatah Aman Harian.</strong> Melebihi sisa kuota hari ini (${escapeHtml(formatSugar(remainingQuota))}) sebesar ${escapeHtml(formatSugar(overAmount))}.`;
     }
   } else {
     if (container) {
@@ -1063,7 +1184,7 @@ function updateCalculatorSimulation() {
     if (ringText) ringText.innerText = "AMAN";
     if (msg) {
       msg.style.color = 'var(--primary-dark)';
-      msg.innerHTML = `<strong>Masih Dalam Batas Aman.</strong> Tersisa ${(remainingQuota - totalSugarNum).toFixed(1)}g dari kuota harian Anda setelah konsumsi ini.`;
+      msg.innerHTML = `<strong>Masih Dalam Batas Aman.</strong> Tersisa ${escapeHtml(formatSugar(remainingQuota - totalSugarNum))} dari kuota harian Anda setelah konsumsi ini.`;
     }
   }
 }
@@ -1085,15 +1206,13 @@ function logCalculatorResult() {
     sugar: sugar,
     serving: `${portion} porsi`,
     level: sugar > 20 ? "Tinggi" : (sugar > 10 ? "Sedang" : "Rendah"),
-    color: sugar > 20 ? "#DC2626" : (sugar > 10 ? "#D97706" : "#059669")
+    color: sugar > 20 ? "#B91C1C" : (sugar > 10 ? "#D97706" : "#047857")
   };
 
   appState.historyItems.unshift(newLog);
-  recomputeTodayConsumed();
-  renderHomeDashboard();
-  renderProfileScreen();
-  updateCalculatorSimulation();
-  showToast(`"${newLog.name}" (+${sugar.toFixed(1)}g gula) dicatat ke riwayat konsumsi.`);
+  persistState();
+  renderAllScreens();
+  showToast(`"${newLog.name}" (+${formatSugar(sugar)} gula) dicatat ke riwayat konsumsi.`);
   navigateTo('screen-history');
 }
 
@@ -1139,9 +1258,9 @@ function resetHistoryFilters() {
 }
 
 function renderHistoryScreen() {
-  // Reconcile weekly summary card from weeklyTrend & live daily target
+  // Reconcile weekly summary card from live weekly trend & daily target
   const target = appState.todayStats.target || 30.0;
-  const weeklyData = appState.weeklyTrend;
+  const weeklyData = getLiveWeeklyTrend();
   const weeklyTotal = weeklyData.reduce((acc, d) => acc + d.sugar, 0);
   const weeklyAvg = weeklyTotal / weeklyData.length;
   const safeDaysCount = weeklyData.filter(d => d.sugar <= target).length;
@@ -1150,6 +1269,7 @@ function renderHistoryScreen() {
   const pctBelowTarget = Math.round(((target - weeklyAvg) / target) * 100);
 
   const wTotalEl = document.getElementById('historyWeeklyTotal');
+  const wUnitEl = document.getElementById('historyWeeklyUnit');
   const wAvgEl = document.getElementById('historyWeeklyAvg');
   const wTargetEl = document.getElementById('historyWeeklyTarget');
   const wProgEl = document.getElementById('historyWeeklyProgress');
@@ -1157,9 +1277,10 @@ function renderHistoryScreen() {
   const wDaysEl = document.getElementById('historyWeeklyDays');
   const insightEl = document.getElementById('historyInsightBanner');
 
-  if (wTotalEl) wTotalEl.innerText = weeklyTotal.toFixed(1);
-  if (wAvgEl) wAvgEl.innerText = `${weeklyAvg.toFixed(1)} g / hari`;
-  if (wTargetEl) wTargetEl.innerText = `${target.toFixed(1)} g / hari`;
+  if (wTotalEl) wTotalEl.innerText = formatSugarValue(weeklyTotal);
+  if (wUnitEl) wUnitEl.innerText = getUnitLong();
+  if (wAvgEl) wAvgEl.innerText = `${formatSugar(weeklyAvg)} / hari`;
+  if (wTargetEl) wTargetEl.innerText = `${formatSugar(target)} / hari`;
   if (wProgEl) wProgEl.style.width = `${weeklyPct}%`;
   if (wStatusEl) {
     wStatusEl.innerText = `${safeDaysCount}/${weeklyData.length} Hari Aman`;
@@ -1168,13 +1289,13 @@ function renderHistoryScreen() {
   if (wDaysEl) {
     wDaysEl.innerHTML = weeklyData.map(d => {
       const over = d.sugar > target;
-      return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}"><div>${d.day}</div><span style="font-size: 11px;">${d.sugar}g</span></div>`;
+      return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}"><div>${escapeHtml(d.day)}</div><span style="font-size: 11px;">${formatSugarValue(d.sugar)}${getUnitShort()}</span></div>`;
     }).join('');
   }
   if (insightEl) {
     insightEl.innerText = pctBelowTarget >= 0
-      ? `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) berada ${pctBelowTarget}% di bawah batas harian ${target.toFixed(1)} g.`
-      : `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) melampaui batas harian ${target.toFixed(1)} g sebesar ${Math.abs(pctBelowTarget)}%.`;
+      ? `Rata-rata harian Anda minggu ini (${formatSugar(weeklyAvg)}) berada ${pctBelowTarget}% di bawah batas harian ${formatSugar(target)}.`
+      : `Rata-rata harian Anda minggu ini (${formatSugar(weeklyAvg)}) melampaui batas harian ${formatSugar(target)} sebesar ${Math.abs(pctBelowTarget)}%.`;
   }
 
   const container = document.getElementById('historyLogsListContainer');
@@ -1223,21 +1344,20 @@ function renderHistoryScreen() {
   };
 
   container.innerHTML = Object.entries(groups).map(([groupName, items]) => {
-    const totalSugar = items.reduce((acc, cur) => acc + cur.sugar, 0).toFixed(1);
+    const totalSugar = items.reduce((acc, cur) => acc + cur.sugar, 0);
     const dateSubtext = groupDates[groupName] || items[0]?.date || '';
     return `
       <div style="margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
             <span style="width: 7px; height: 7px; border-radius: 50%; background: ${groupName === 'Hari Ini' ? 'var(--primary)' : '#94A3B8'};"></span>
-            <strong style="font-size: 13px; font-weight: 700; color: var(--text-main);">${groupName}</strong>
-            <span style="font-size: 11px; color: var(--text-muted);">${dateSubtext}</span>
+            <strong style="font-size: 13px; font-weight: 700; color: var(--text-main);">${escapeHtml(groupName)}</strong>
+            <span style="font-size: 11px; color: var(--text-muted);">${escapeHtml(dateSubtext)}</span>
           </div>
-          <span style="font-size: 11.5px; color: ${groupName === 'Hari Ini' ? 'var(--primary-dark)' : 'var(--text-muted)'}; font-weight: 700;">Total: ${totalSugar}g</span>
+          <span style="font-size: 11.5px; color: ${groupName === 'Hari Ini' ? 'var(--primary-dark)' : 'var(--text-muted)'}; font-weight: 700;">Total: ${formatSugar(totalSugar)}</span>
         </div>
         ${items.map(item => {
           const svgIcon = getProductSvgIcon(item.name, item.category);
-          const iconBg = getProductIconBg(item.name, item.category);
           const badgeClass = item.level === 'Rendah' ? 'pill-success' : (item.level === 'Sedang' ? 'pill-warning' : 'pill-danger');
           return `
             <div class="log-item-card">
@@ -1246,17 +1366,17 @@ function renderHistoryScreen() {
                   ${svgIcon}
                 </div>
                 <div class="log-item-details">
-                  <h5>${item.name}</h5>
+                  <h5>${escapeHtml(item.name)}</h5>
                   <div class="log-item-meta">
-                    <span>${item.serving}</span>
+                    <span>${escapeHtml(item.serving)}</span>
                     <span>•</span>
-                    <span>${item.time}</span>
+                    <span>${escapeHtml(item.time)}</span>
                   </div>
                 </div>
               </div>
               <div class="log-sugar-amount">
-                <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${item.sugar.toFixed(1)} g</span>
-                <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${item.level}</span>
+                <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${formatSugar(item.sugar)}</span>
+                <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${escapeHtml(item.level)}</span>
               </div>
             </div>
           `;
@@ -1292,21 +1412,66 @@ function selectTrendBar(index) {
 function renderTrendsScreen() {
   const target = appState.todayStats.target || 30.0;
   const isWeek = appState.trendPeriod === 'week';
+  const unitShort = getUnitShort();
   const avgEl = document.getElementById('trendAvgVal');
   const deltaEl = document.getElementById('trendDeltaBadge');
   const discEl = document.getElementById('trendDisciplineVal');
+  const discTargetNoteEl = document.getElementById('trendDisciplineTargetNote');
   const headingEl = document.getElementById('trendChartHeading');
   const tooltipEl = document.getElementById('trendTooltipBanner');
   const barsContainer = document.getElementById('trendBarsContainer');
 
   if (!barsContainer) return;
 
+  if (discTargetNoteEl) {
+    discTargetNoteEl.innerText = `Di bawah target ${formatSugar(target)}`;
+  }
+
+  // Dynamic category & advice insights derived from appState.historyItems
+  const catTotals = { minuman: 0, camilan: 0, bumbu: 0 };
+  appState.historyItems.forEach(item => {
+    const key = catTotals[item.category] !== undefined ? item.category : 'minuman';
+    catTotals[key] += Number(item.sugar || 0);
+  });
+  const totalLoggedSugar = Object.values(catTotals).reduce((a, b) => a + b, 0);
+  const catLabels = { minuman: 'Minuman Manis', camilan: 'Camilan & Kue', bumbu: 'Bumbu & Saus' };
+  const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+  const [topCatKey, topCatSugar] = sortedCats[0] || ['minuman', 0];
+  const topCatPct = totalLoggedSugar > 0 ? Math.round((topCatSugar / totalLoggedSugar) * 100) : 0;
+
+  const topCatPctEl = document.getElementById('trendTopCategoryPct');
+  const topCatDescEl = document.getElementById('trendTopCategoryDesc');
+  const adviceBadgeEl = document.getElementById('trendAdviceBadge');
+  const adviceDescEl = document.getElementById('trendAdviceDesc');
+
+  if (topCatPctEl) {
+    topCatPctEl.innerText = `${topCatPct}% Total`;
+    topCatPctEl.className = `pill-badge ${topCatPct >= 60 ? 'pill-danger' : (topCatPct >= 40 ? 'pill-warning' : 'pill-success')}`;
+  }
+  if (topCatDescEl) {
+    topCatDescEl.innerText = totalLoggedSugar > 0
+      ? `Kategori ${catLabels[topCatKey]} menyumbang ${formatSugar(topCatSugar)} (${topCatPct}%) dari total ${formatSugar(totalLoggedSugar)} yang tercatat.`
+      : 'Belum ada riwayat konsumsi yang tercatat untuk dianalisis per kategori.';
+  }
+
+  const highestItem = [...appState.historyItems].sort((a, b) => b.sugar - a.sugar)[0];
+  if (adviceBadgeEl && adviceDescEl) {
+    if (highestItem && highestItem.sugar > 0) {
+      const potentialSave = Number((highestItem.sugar * 0.5).toFixed(1));
+      adviceBadgeEl.innerText = `Hemat ~${formatSugar(potentialSave)}/sajian`;
+      adviceDescEl.innerText = `Memilih versi setengah gula atau tanpa pemanis tambahan untuk "${highestItem.name}" dapat memangkas sekitar ${formatSugar(potentialSave)} sekali konsumsi.`;
+    } else {
+      adviceBadgeEl.innerText = 'Pola Terjaga';
+      adviceDescEl.innerText = 'Pertahankan konsumsi minuman rendah gula dan cek label gizi BPOM sebelum membeli.';
+    }
+  }
+
   const maxScale = Math.max(40, target + 10);
   const maxBarPx = 112;
   const thresholdBottomPx = Math.round((target / maxScale) * maxBarPx) + 28;
 
   if (isWeek) {
-    const data = appState.weeklyTrend;
+    const data = getLiveWeeklyTrend();
     const total = data.reduce((acc, d) => acc + d.sugar, 0);
     const avg = total / data.length;
     const safeDays = data.filter(d => d.sugar <= target).length;
@@ -1314,7 +1479,7 @@ function renderTrendsScreen() {
     const activeIdx = Math.min(appState.selectedTrendIndex, data.length - 1);
     const selected = data[activeIdx] || data[0];
 
-    if (avgEl) avgEl.innerHTML = `${avg.toFixed(1)} <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>`;
+    if (avgEl) avgEl.innerHTML = `${formatSugarValue(avg)} <span style="font-size: 12px; color: var(--text-muted);">${unitShort}/hari</span>`;
     if (deltaEl) {
       deltaEl.innerText = pctBelow >= 0 ? `${pctBelow}% di bawah batas` : `${Math.abs(pctBelow)}% di atas batas`;
       deltaEl.className = `pill-badge ${pctBelow >= 0 ? 'pill-success' : 'pill-danger'}`;
@@ -1325,22 +1490,22 @@ function renderTrendsScreen() {
     if (tooltipEl && selected) {
       const diff = selected.sugar - target;
       const diffText = diff > 0
-        ? `(+${diff.toFixed(1)}g di atas batas ${target.toFixed(0)}g)`
-        : `(${Math.abs(diff).toFixed(1)}g di bawah batas ${target.toFixed(0)}g)`;
-      tooltipEl.innerText = `${selected.day}, ${selected.date}: ${selected.sugar.toFixed(1)}g ${diffText}`;
+        ? `(+${formatSugar(diff)} di atas batas ${formatSugar(target)})`
+        : `(${formatSugar(Math.abs(diff))} di bawah batas ${formatSugar(target)})`;
+      tooltipEl.innerText = `${selected.day}, ${selected.date}: ${formatSugar(selected.sugar)} ${diffText}`;
     }
 
     barsContainer.innerHTML = `
       <div class="chart-threshold-dash" style="bottom: ${thresholdBottomPx}px;"></div>
-      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${target.toFixed(0)}g</span>
+      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${formatSugar(target)}</span>
       ${data.map((d, idx) => {
         const barH = Math.max(12, Math.round((Math.min(d.sugar, maxScale) / maxScale) * maxBarPx));
         const isOver = d.sugar > target;
         const isSel = idx === activeIdx;
         return `
-          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${d.day} ${d.date}: ${d.sugar} gram">
+          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${escapeHtml(d.day)} ${escapeHtml(d.date)}: ${escapeHtml(formatSugar(d.sugar))}">
             <div class="chart-bar-stem ${isOver ? 'stem-over' : ''}" style="height: ${barH}px;"></div>
-            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${d.day}</span>
+            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${escapeHtml(d.day)}</span>
           </button>
         `;
       }).join('')}
@@ -1355,7 +1520,7 @@ function renderTrendsScreen() {
     const activeIdx = Math.min(appState.selectedTrendIndex, data.length - 1);
     const selected = data[activeIdx] || data[0];
 
-    if (avgEl) avgEl.innerHTML = `${avg.toFixed(1)} <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>`;
+    if (avgEl) avgEl.innerHTML = `${formatSugarValue(avg)} <span style="font-size: 12px; color: var(--text-muted);">${unitShort}/hari</span>`;
     if (deltaEl) {
       deltaEl.innerText = pctBelow >= 0 ? `${pctBelow}% di bawah batas` : `${Math.abs(pctBelow)}% di atas batas`;
       deltaEl.className = `pill-badge ${pctBelow >= 0 ? 'pill-success' : 'pill-danger'}`;
@@ -1364,20 +1529,20 @@ function renderTrendsScreen() {
     if (headingEl) headingEl.innerText = 'Rata-rata Harian Bulanan (Mei 2024)';
 
     if (tooltipEl && selected) {
-      tooltipEl.innerText = `${selected.date}: rata-rata ${selected.avgDaily.toFixed(1)}g/hari (${selected.safeDays}/${selected.totalDays} hari aman)`;
+      tooltipEl.innerText = `${selected.date}: rata-rata ${formatSugar(selected.avgDaily)}/hari (${selected.safeDays}/${selected.totalDays} hari aman)`;
     }
 
     barsContainer.innerHTML = `
       <div class="chart-threshold-dash" style="bottom: ${thresholdBottomPx}px;"></div>
-      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${target.toFixed(0)}g</span>
+      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${formatSugar(target)}</span>
       ${data.map((w, idx) => {
         const barH = Math.max(12, Math.round((Math.min(w.avgDaily, maxScale) / maxScale) * maxBarPx));
         const isOver = w.avgDaily > target;
         const isSel = idx === activeIdx;
         return `
-          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${w.date}: rata-rata ${w.avgDaily} gram per hari">
+          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${escapeHtml(w.date)}: rata-rata ${escapeHtml(formatSugar(w.avgDaily))} per hari">
             <div class="chart-bar-stem ${isOver ? 'stem-over' : ''}" style="height: ${barH}px; width: 32px;"></div>
-            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${w.day}</span>
+            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${escapeHtml(w.day)}</span>
           </button>
         `;
       }).join('')}
@@ -1417,17 +1582,17 @@ function renderNotificationsScreen() {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="display: flex; align-items: center; color: ${iconColor};">${svgIcon}</span>
-                <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-main);">${n.title}</h5>
+                <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-main);">${escapeHtml(n.title)}</h5>
                 ${!n.read ? `<span aria-label="Belum dibaca" style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></span>` : ''}
               </div>
-              <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${n.time}</span>
+              <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(n.time)}</span>
             </div>
-            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 4px;">${n.body || n.desc || ""}</p>
+            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 4px;">${escapeHtml(n.body || n.desc || "")}</p>
             <div class="notif-card-footer">
-              <div><span class="pill-badge pill-neutral">${n.tag}</span></div>
+              <div><span class="pill-badge pill-neutral">${escapeHtml(n.tag)}</span></div>
               <div class="notif-card-actions">
-                <button type="button" class="notif-action-btn notif-action-primary" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
-                ${!n.read ? `<button type="button" class="notif-action-btn notif-action-muted" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 12px; font-weight: 500;">Sudah dibaca</span>`}
+                <button type="button" class="notif-action-btn notif-action-primary" onclick="handleNotificationAction('${escapeHtml(n.id)}')">${escapeHtml(n.actionText || 'Buka')}</button>
+                ${!n.read ? `<button type="button" class="notif-action-btn notif-action-muted" onclick="markNotificationRead('${escapeHtml(n.id)}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 12px; font-weight: 500;">Sudah dibaca</span>`}
               </div>
             </div>
           </div>
@@ -1441,11 +1606,11 @@ function renderNotificationsScreen() {
     schContainer.innerHTML = appState.schedules.map(s => `
       <div class="setting-list-row" style="padding: 10px 0;">
         <div>
-          <div style="font-size: 12.5px; font-weight: 600;">${s.name}</div>
-          <div style="font-size: 11px; color: var(--text-muted);">${s.desc}</div>
+          <div style="font-size: 12.5px; font-weight: 600;">${escapeHtml(s.name)}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(s.desc)}</div>
         </div>
         <label class="toggle-switch-ios">
-          <input type="checkbox" aria-label="${s.name}" ${s.active ? 'checked' : ''} onchange="toggleSchedule('${s.id}', this.checked)">
+          <input type="checkbox" aria-label="${escapeHtml(s.name)}" ${s.active ? 'checked' : ''} onchange="toggleSchedule('${escapeHtml(s.id)}', this.checked)">
           <span class="toggle-track"></span>
         </label>
       </div>
@@ -1458,6 +1623,7 @@ function renderNotificationsScreen() {
 function toggleSchedule(id, active) {
   const item = appState.schedules.find(s => s.id === id);
   if (item) item.active = active;
+  persistState();
   renderNotificationsScreen();
   renderProfileScreen();
 }
@@ -1465,11 +1631,13 @@ function toggleSchedule(id, active) {
 function markNotificationRead(id) {
   const notif = appState.notifications.find(n => n.id === id);
   if (notif) notif.read = true;
+  persistState();
   renderNotificationsScreen();
 }
 
 function markAllNotificationsRead() {
   appState.notifications.forEach(n => n.read = true);
+  persistState();
   renderNotificationsScreen();
 }
 
@@ -1512,10 +1680,17 @@ function renderProfileScreen() {
   if (heightEl) heightEl.innerHTML = `${height} <small style="font-size: 11px; font-weight: 600; color: #64748B;">cm</small>`;
 
   const targetText = document.getElementById('profileDailyTargetText');
-  if (targetText) targetText.innerText = target.toFixed(1);
+  if (targetText) targetText.innerText = formatSugarValue(target);
+
+  const targetUnit = document.getElementById('profileDailyTargetUnit');
+  if (targetUnit) targetUnit.innerText = `${getUnitLong()} / hari`;
 
   const targetSpoons = document.getElementById('profileDailyTargetSpoons');
-  if (targetSpoons) targetSpoons.innerText = `≈ ${spoons} sdm`;
+  if (targetSpoons) {
+    targetSpoons.innerText = appState.user.unit === 'g'
+      ? `≈ ${spoons} sdm`
+      : `= ${target.toFixed(1)} gram`;
+  }
 
   const bioEl = document.getElementById('profileBiometricSummary');
   if (bioEl) bioEl.innerText = `BB: ${weight} kg, TB: ${height} cm (IMT: ${bmi} ${bmiLabel})`;
@@ -1538,7 +1713,10 @@ function cycleMeasuringUnit() {
   if (appState.user.unit === 'g') appState.user.unit = 'sdt';
   else if (appState.user.unit === 'sdt') appState.user.unit = 'sdm';
   else appState.user.unit = 'g';
-  renderProfileScreen();
+  persistState();
+  renderAllScreens();
+  const unitLabel = appState.user.unit === 'g' ? 'Gram (g)' : (appState.user.unit === 'sdt' ? 'Sendok Teh (sdt)' : 'Sendok Makan (sdm)');
+  showToast(`Satuan ukur diubah ke ${unitLabel}.`);
 }
 
 // ============================================================
@@ -1585,15 +1763,13 @@ function handleManualLogSubmit(e) {
   };
 
   appState.historyItems.unshift(newLog);
-  recomputeTodayConsumed();
+  persistState();
 
   const form = document.getElementById('manualLogForm');
   if (form) form.reset();
   closeManualLogModal();
-  renderHomeDashboard();
-  renderProfileScreen();
-  updateCalculatorSimulation();
-  showToast(`"${name}" (+${newLog.sugar.toFixed(1)}g gula) dicatat ke hari ini.`);
+  renderAllScreens();
+  showToast(`"${name}" (+${formatSugar(newLog.sugar)} gula) dicatat ke hari ini.`);
   navigateTo('screen-home');
 }
 
@@ -1627,6 +1803,7 @@ function handleAddReminderSubmit(e) {
     desc: `Jadwal otomatis ${time} WIB`,
     active: true
   });
+  persistState();
 
   const form = document.getElementById('addReminderForm');
   if (form) form.reset();
@@ -1675,16 +1852,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Initialize data across all screens
-  recomputeTodayConsumed();
-  switchScanSample(appState.currentScannedProduct.id);
-  loadProductAnalysisScreen(appState.currentScannedProduct);
-  renderHomeDashboard();
-  renderHistoryScreen();
-  renderTrendsScreen();
-  renderNotificationsScreen();
-  renderProfileScreen();
-  updateCalculatorSimulation();
+  // Restore persisted state & initialize data across all screens
+  loadPersistedState();
+  renderAllScreens();
+  if (typeof goToOnboardingSlide === 'function') {
+    goToOnboardingSlide(0);
+  }
 
   // Set default view
   navigateTo('screen-home');
