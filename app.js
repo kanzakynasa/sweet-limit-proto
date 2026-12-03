@@ -1,56 +1,36 @@
 
-function getFigmaProductIconHtml(name, category) {
-  const n = (name || '').toLowerCase();
-  if (n.includes('teh') || n.includes('tea')) {
-    return `<img src="assets/icon_tea.png" alt="Teh" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else if (n.includes('yogurt') || n.includes('bio')) {
-    return `<img src="assets/icon_yogurt.png" alt="Yogurt" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else if (n.includes('biskuit') || n.includes('snack') || category === 'camilan') {
-    return `<img src="assets/icon_biscuit.png" alt="Biskuit" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else {
-    return `<img src="assets/icon_tea.png" alt="Minuman" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  }
-}
-
-
 // ============================================================
-// CLEAN VECTOR SVG HELPERS (ANTI-SLOP STANDARD)
+// UNIFIED VECTOR SVG ICON HELPERS (ONE SET, ONE STROKE, NEUTRAL CHROME)
 // ============================================================
 function getProductSvgIcon(name, category) {
   const n = (name || '').toLowerCase();
   const c = (category || '').toLowerCase();
 
   if (n.includes('kopi') || n.includes('coffee')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`;
   } else if (n.includes('yogurt') || n.includes('bio')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 12V7a5 5 0 0 1 10 0v5"/><circle cx="12" cy="7" r="1.5"/></svg>`;
-  } else if (n.includes('biskuit') || n.includes('snack') || c.includes('camilan')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="8.5" r="1.5" fill="#9333EA"/><circle cx="15.5" cy="9.5" r="1.5" fill="#9333EA"/><circle cx="10" cy="15" r="1.5" fill="#9333EA"/><circle cx="15" cy="14" r="1.5" fill="#9333EA"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 12V7a5 5 0 0 1 10 0v5"/></svg>`;
+  } else if (n.includes('biskuit') || n.includes('snack') || n.includes('keripik') || c.includes('camilan')) {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/></svg>`;
   } else if (n.includes('susu') || n.includes('milk') || n.includes('uht')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 4H6l1-4Z"/><rect x="6" y="6" width="12" height="15" rx="2"/><line x1="10" y1="11" x2="14" y2="11"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 4H6l1-4Z"/><rect x="6" y="6" width="12" height="15" rx="2"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
   } else {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v4H8z"/><path d="M6 6h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v4H8z"/><path d="M6 6h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
   }
 }
 
-function getProductIconBg(name, category) {
-  const n = (name || '').toLowerCase();
-  const c = (category || '').toLowerCase();
-  if (n.includes('kopi')) return '#FEF3C7';
-  if (n.includes('yogurt')) return '#EFF6FF';
-  if (n.includes('biskuit') || c.includes('camilan')) return '#F3E8FF';
-  if (n.includes('susu')) return '#FEE2E2';
-  return '#ECFDF5';
+function getProductIconBg() {
+  return 'var(--bg-subtle)';
 }
 
 function getNotifSvgIcon(title, tag) {
   const t = (title || '').toLowerCase();
   if (t.includes('camilan') || t.includes('scan') || tag === 'Kamera') {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`;
-  } else if (t.includes('pencapaian') || tag === 'Pencapaian') {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`;
+  } else if (t.includes('pencapaian') || tag === 'Pencapaian' || tag === 'Disiplin Sehat') {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
   } else {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
   }
 }
 
@@ -59,25 +39,138 @@ function getNotifSvgIcon(title, tag) {
  * Handles Routing, State, Real-time calculations, and UI interactions
  */
 
-// App State (merged with localStorage if available)
+// App State
 let appState = {
   activeScreen: "screen-home",
   previousScreen: null,
+  authMode: "login",
   user: { ...window.SWEET_LIMIT_DATA.user },
   todayStats: { ...window.SWEET_LIMIT_DATA.todayStats },
-  historyItems: [ ...window.SWEET_LIMIT_DATA.historyItems ],
-  notifications: [ ...window.SWEET_LIMIT_DATA.notifications ],
-  schedules: [ ...window.SWEET_LIMIT_DATA.schedules ],
-  currentScannedProduct: window.SWEET_LIMIT_DATA.productsCatalog[0],
+  historyItems: window.SWEET_LIMIT_DATA.historyItems.map(item => ({ ...item })),
+  weeklyTrend: window.SWEET_LIMIT_DATA.weeklyTrend.map(item => ({ ...item })),
+  monthlyTrend: window.SWEET_LIMIT_DATA.monthlyTrend.map(item => ({ ...item })),
+  notifications: window.SWEET_LIMIT_DATA.notifications.map(item => ({ ...item })),
+  schedules: window.SWEET_LIMIT_DATA.schedules.map(item => ({ ...item })),
+  watchlist: [],
+  currentScannedProduct:
+    window.SWEET_LIMIT_DATA.productsCatalog.find(p => p.id === "prod-jasmine-tea") ||
+    window.SWEET_LIMIT_DATA.productsCatalog[0],
   activeCategoryFilter: "all",
-  activeTimeFilter: "today",
-  trendPeriod: "week"
+  activeTimeFilter: "week",
+  trendPeriod: "week",
+  selectedTrendIndex: 2
 };
+
+let lastFocusedElement = null;
+let activeDialogConfirmHandler = null;
+
+function showToast(message, variant = "success") {
+  const container = document.getElementById("appToastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `app-toast ${variant === "warning" ? "toast-warning" : (variant === "danger" ? "toast-danger" : "")}`;
+  toast.innerHTML = `<span>${message}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity 0.2s ease";
+    setTimeout(() => toast.remove(), 220);
+  }, 3000);
+}
+
+function openModalElement(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  lastFocusedElement = document.activeElement;
+  modal.classList.add("active");
+  const focusable = modal.querySelector("input, select, textarea, button:not([style*='display: none'])");
+  if (focusable) focusable.focus();
+}
+
+function closeModalElement(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.classList.remove("active");
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
+}
+
+function openAppDialog({ title = "Informasi", body = "", confirmLabel = "", onConfirm = null } = {}) {
+  const titleEl = document.getElementById("appDialogTitle");
+  const bodyEl = document.getElementById("appDialogBody");
+  const cancelBtn = document.getElementById("appDialogCancelBtn");
+  const confirmBtn = document.getElementById("appDialogConfirmBtn");
+
+  if (titleEl) titleEl.innerText = title;
+  if (bodyEl) bodyEl.innerText = body;
+  activeDialogConfirmHandler = typeof onConfirm === "function" ? onConfirm : null;
+
+  if (confirmBtn && cancelBtn) {
+    if (confirmLabel && activeDialogConfirmHandler) {
+      confirmBtn.innerText = confirmLabel;
+      confirmBtn.style.display = "flex";
+      cancelBtn.innerText = "Batal";
+      confirmBtn.onclick = () => {
+        const cb = activeDialogConfirmHandler;
+        closeAppDialog();
+        if (cb) cb();
+      };
+    } else {
+      confirmBtn.style.display = "none";
+      cancelBtn.innerText = "Tutup";
+      confirmBtn.onclick = null;
+    }
+  }
+
+  openModalElement("appDialogModal");
+}
+
+function closeAppDialog() {
+  activeDialogConfirmHandler = null;
+  closeModalElement("appDialogModal");
+}
+
+function setFormError(errorId, message, inputIds = []) {
+  const errEl = document.getElementById(errorId);
+  if (errEl) {
+    errEl.innerText = message || "";
+    errEl.classList.toggle("visible", Boolean(message));
+  }
+  inputIds.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      if (message) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  });
+}
+
+function recomputeTodayConsumed() {
+  const sum = appState.historyItems
+    .filter(item => item.dayGroup === "Hari Ini")
+    .reduce((acc, item) => acc + Number(item.sugar || 0), 0);
+  appState.todayStats.consumed = Number(sum.toFixed(1));
+  return appState.todayStats.consumed;
+}
+
+function updateHomeNotifDot() {
+  const dot = document.getElementById("homeNotifDot");
+  if (!dot) return;
+  const hasUnread = appState.notifications.some(n => !n.read);
+  dot.style.display = hasUnread ? "block" : "none";
+}
 
 // ============================================================
 // 1. ROUTING & SCREEN NAVIGATION
 // ============================================================
 function navigateTo(screenId) {
+  if (appState.activeScreen && appState.activeScreen !== screenId) {
+    appState.previousScreen = appState.activeScreen;
+  }
+
   const screens = document.querySelectorAll('.screen-view');
   screens.forEach(screen => {
     screen.classList.remove('active');
@@ -115,10 +208,12 @@ function navigateTo(screenId) {
     // Trigger screen-specific initializers
     if (screenId === 'screen-home') renderHomeDashboard();
     if (screenId === 'screen-history') renderHistoryScreen();
+    if (screenId === 'screen-trends') renderTrendsScreen();
     if (screenId === 'screen-notifications') renderNotificationsScreen();
     if (screenId === 'screen-profile') renderProfileScreen();
     if (screenId === 'screen-calculator') updateCalculatorSimulation();
-    if (screenId === 'screen-limit-settings') calculatePersonalLimit();
+    if (screenId === 'screen-limit-settings') syncLimitSettingsUI();
+    if (screenId === 'screen-product-analysis') loadProductAnalysisScreen(appState.currentScannedProduct);
   }
 }
 
@@ -171,14 +266,28 @@ function updateLiveClock() {
 // 3. AUTH & ONBOARDING ACTIONS
 // ============================================================
 function switchAuthTab(type) {
+  appState.authMode = type;
   const tabMasuk = document.getElementById('tabMasuk');
   const tabDaftar = document.getElementById('tabDaftar');
+  const titleEl = document.getElementById('authTitle');
+  const subEl = document.getElementById('authSubtitle');
+  const nameGroup = document.getElementById('authNameGroup');
+  const submitText = document.getElementById('authSubmitText');
+
   if (type === 'login') {
-    tabMasuk.classList.add('active');
-    tabDaftar.classList.remove('active');
+    if (tabMasuk) tabMasuk.classList.add('active');
+    if (tabDaftar) tabDaftar.classList.remove('active');
+    if (titleEl) titleEl.innerText = 'Masuk ke SweetLimits';
+    if (subEl) subEl.innerText = 'Lanjutkan pemantauan asupan gula harian Anda.';
+    if (nameGroup) nameGroup.style.display = 'none';
+    if (submitText) submitText.innerText = 'Masuk ke SweetLimits';
   } else {
-    tabDaftar.classList.add('active');
-    tabMasuk.classList.remove('active');
+    if (tabDaftar) tabDaftar.classList.add('active');
+    if (tabMasuk) tabMasuk.classList.remove('active');
+    if (titleEl) titleEl.innerText = 'Buat Akun SweetLimits';
+    if (subEl) subEl.innerText = 'Mulai pantau asupan gula harian sesuai batas rekomendasi Kemenkes RI.';
+    if (nameGroup) nameGroup.style.display = 'block';
+    if (submitText) submitText.innerText = 'Daftar & Atur Batas Gula';
   }
 }
 
@@ -199,29 +308,101 @@ function navigateBackFromLimitSettings() {
 }
 
 function savePersonalLimitAndGoHome() {
+  const ageVal = parseFloat(document.getElementById('inputAge')?.value);
+  const weightVal = parseFloat(document.getElementById('inputWeight')?.value);
+  const heightVal = parseFloat(document.getElementById('inputHeight')?.value);
+
+  if (Number.isNaN(ageVal) || ageVal < 10 || ageVal > 120) {
+    setFormError('limitFormError', 'Masukkan usia yang valid antara 10 hingga 120 tahun.', ['inputAge']);
+    return;
+  }
+  if (Number.isNaN(weightVal) || weightVal < 25 || weightVal > 250) {
+    setFormError('limitFormError', 'Masukkan berat badan yang valid antara 25 hingga 250 kg.', ['inputWeight']);
+    return;
+  }
+  if (Number.isNaN(heightVal) || heightVal < 100 || heightVal > 230) {
+    setFormError('limitFormError', 'Masukkan tinggi badan yang valid antara 100 hingga 230 cm.', ['inputHeight']);
+    return;
+  }
+  setFormError('limitFormError', '', ['inputAge', 'inputWeight', 'inputHeight']);
+
+  appState.user.age = ageVal;
+  appState.user.weight = weightVal;
+  appState.user.height = heightVal;
+
   const limit = appState.user.calculatedLimit || 30.0;
   appState.user.dailyTarget = limit;
   appState.todayStats.target = limit;
+
+  // Sync health focus title tag
+  const focus = appState.user.healthFocus || 'diabetes_prevention';
+  const focusTitles = {
+    'diabetes_prevention': 'Pencegahan Diabetes',
+    'pradiabetes': 'Target Khusus Pradiabetes',
+    'low_calorie': 'Diet Rendah Kalori',
+    'general_fitness': 'Umum & Kebugaran'
+  };
+  appState.user.title = focusTitles[focus] || 'Pola Sehat Rendah Gula';
+
   renderHomeDashboard();
+  renderProfileScreen();
+  updateCalculatorSimulation();
+  renderHistoryScreen();
+  renderTrendsScreen();
+  showToast(`Target batas gula harian diperbarui menjadi ${limit.toFixed(1)} g.`);
   navigateTo('screen-home');
 }
 
 function handleSocialAuth(provider) {
-  // Direct authentication into Home dashboard
+  const label = provider === 'apple' ? 'Apple ID' : 'Google';
   renderHomeDashboard();
+  showToast(`Masuk dengan ${label} berhasil.`);
   navigateTo('screen-home');
 }
 
 function handleAuthSubmit(e) {
   e.preventDefault();
+  const email = (document.getElementById('authEmail')?.value || '').trim();
+  const password = document.getElementById('authPassword')?.value || '';
+  const fullName = (document.getElementById('authFullName')?.value || '').trim();
+
+  setFormError('authFormError', '', ['authFullName', 'authEmail', 'authPassword']);
+
+  if (appState.authMode === 'register' && fullName.length < 2) {
+    setFormError('authFormError', 'Masukkan nama lengkap minimal 2 karakter.', ['authFullName']);
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFormError('authFormError', 'Masukkan alamat email yang valid.', ['authEmail']);
+    return;
+  }
+  if (password.length < 6) {
+    setFormError('authFormError', 'Kata sandi harus terdiri dari minimal 6 karakter.', ['authPassword']);
+    return;
+  }
+
+  if (appState.authMode === 'register') {
+    appState.user.name = fullName;
+    showToast(`Akun ${fullName} dibuat. Lanjutkan atur target gula harian.`);
+    navigateTo('screen-limit-settings');
+    return;
+  }
+
   renderHomeDashboard();
+  showToast('Berhasil masuk ke SweetLimits.');
   navigateTo('screen-home');
 }
 
 function handleLogout() {
-  if (confirm("Apakah Anda yakin ingin keluar dari akun?")) {
-    navigateTo('screen-auth');
-  }
+  openAppDialog({
+    title: 'Keluar dari Akun',
+    body: 'Apakah Anda yakin ingin keluar dari sesi SweetLimits saat ini?',
+    confirmLabel: 'Keluar',
+    onConfirm: () => {
+      showToast('Anda telah keluar dari akun.');
+      navigateTo('screen-auth');
+    }
+  });
 }
 
 // ============================================================
@@ -232,11 +413,11 @@ function selectGender(gender) {
   const btnMale = document.getElementById('btnGenderMale');
   const btnFemale = document.getElementById('btnGenderFemale');
   if (gender === 'pria') {
-    btnMale.classList.add('active');
-    btnFemale.classList.remove('active');
+    if (btnMale) { btnMale.classList.add('active'); btnMale.setAttribute('aria-pressed', 'true'); }
+    if (btnFemale) { btnFemale.classList.remove('active'); btnFemale.setAttribute('aria-pressed', 'false'); }
   } else {
-    btnFemale.classList.add('active');
-    btnMale.classList.remove('active');
+    if (btnFemale) { btnFemale.classList.add('active'); btnFemale.setAttribute('aria-pressed', 'true'); }
+    if (btnMale) { btnMale.classList.remove('active'); btnMale.setAttribute('aria-pressed', 'false'); }
   }
   calculatePersonalLimit();
 }
@@ -246,11 +427,42 @@ function selectActivity(level) {
   ['sedentari', 'ringan', 'sedang', 'aktif'].forEach(act => {
     const el = document.getElementById(`act-${act}`);
     if (el) {
-      if (act === level) el.classList.add('active');
-      else el.classList.remove('active');
+      const isSelected = act === level;
+      el.classList.toggle('active', isSelected);
+      el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     }
   });
   calculatePersonalLimit();
+}
+
+function selectHealthFocus(focusId) {
+  appState.user.healthFocus = focusId;
+  const focuses = ['diabetes_prevention', 'pradiabetes', 'low_calorie', 'general_fitness'];
+  focuses.forEach(f => {
+    const el = document.getElementById(`focus-${f}`);
+    if (el) {
+      if (f === focusId) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    }
+  });
+  calculatePersonalLimit();
+}
+
+function syncLimitSettingsUI() {
+  const user = appState.user;
+  const ageEl = document.getElementById('inputAge');
+  if (ageEl && user.age) ageEl.value = user.age;
+  const weightEl = document.getElementById('inputWeight');
+  if (weightEl && user.weight) weightEl.value = user.weight;
+  const heightEl = document.getElementById('inputHeight');
+  if (heightEl && user.height) heightEl.value = user.height;
+
+  selectGender(user.gender || 'pria');
+  selectActivity(user.activityLevel || 'sedang');
+  selectHealthFocus(user.healthFocus || 'diabetes_prevention');
 }
 
 function calculatePersonalLimit() {
@@ -263,32 +475,46 @@ function calculatePersonalLimit() {
   const bmi = (weight / (heightM * heightM)).toFixed(1);
 
   const bmiBadge = document.getElementById('bmiBadge');
+  const bmiVal = Number(bmi);
   let bmiCategory = "Normal";
-  if (bmi < 18.5) bmiCategory = "Kurang";
-  else if (bmi >= 23 && bmi < 25) bmiCategory = "Batas Atas Normal";
-  else if (bmi >= 25) bmiCategory = "Kelebihan Berat";
+  if (bmiVal < 18.5) bmiCategory = "Kurang";
+  else if (bmiVal >= 23 && bmiVal < 25) bmiCategory = "Batas Atas Normal";
+  else if (bmiVal >= 25) bmiCategory = "Kelebihan Berat";
 
   if (bmiBadge) {
-    bmiBadge.innerText = `Indeks Massa Tubuh (IMT): ${bmi} (${bmiCategory})`;
+    bmiBadge.innerText = `${bmi} (${bmiCategory})`;
   }
 
   // Sugar Calculation based on Kemenkes / WHO
-  // Guideline: Max 10% of total daily calorie expenditure, ideally 5% (approx 25g - 35g for normal adult)
   let baseLimit = 30.0;
   if (appState.user.gender === 'wanita') baseLimit -= 2.0;
   if (appState.user.activityLevel === 'aktif') baseLimit += 4.0;
   if (appState.user.activityLevel === 'sedentari') baseLimit -= 3.0;
   if (bmi >= 25) baseLimit -= 3.0;
 
-  baseLimit = Math.max(22.0, Math.min(45.0, baseLimit));
+  // Health focus adjustment
+  const focus = appState.user.healthFocus || 'diabetes_prevention';
+  if (focus === 'pradiabetes') {
+    baseLimit -= 5.0; // Stricter threshold for prediabetes
+  } else if (focus === 'low_calorie') {
+    baseLimit -= 4.0; // Lower target for low calorie diet
+  } else if (focus === 'general_fitness') {
+    baseLimit += 2.0; // General fitness & active lifestyle
+  }
+
+  baseLimit = Math.max(18.0, Math.min(45.0, baseLimit));
 
   const numEl = document.getElementById('suggestedLimitNum');
+  const personalLimitDisplay = document.getElementById('personalLimitDisplay');
   const spoonsEl = document.getElementById('suggestedSpoons');
+  const personalLimitSpoons = document.getElementById('personalLimitSpoons');
+
   if (numEl) numEl.innerText = baseLimit.toFixed(1);
-  if (spoonsEl) {
-    const spoons = (baseLimit / 12).toFixed(1);
-    spoonsEl.innerText = `~${spoons} sendok makan gula pasir`;
-  }
+  if (personalLimitDisplay) personalLimitDisplay.innerText = baseLimit.toFixed(1);
+
+  const spoons = (baseLimit / 12).toFixed(1);
+  if (spoonsEl) spoonsEl.innerText = `~${spoons} sendok makan gula pasir`;
+  if (personalLimitSpoons) personalLimitSpoons.innerText = `~${spoons} sdm gula`;
 
   appState.user.calculatedLimit = baseLimit;
 }
@@ -305,11 +531,12 @@ function savePersonalLimitAndProceed() {
 // 5. HOME DASHBOARD RENDERING
 // ============================================================
 function renderHomeDashboard() {
-  const consumed = appState.todayStats.consumed;
-  const target = appState.todayStats.target;
-  const percent = Math.min(100, Math.round((consumed / target) * 100));
-  const remaining = Math.max(0, (target - consumed)).toFixed(1);
-  const spoons = (remaining / 12).toFixed(1);
+  const consumed = recomputeTodayConsumed();
+  const target = appState.todayStats.target || 30.0;
+  const rawPercent = Math.round((consumed / target) * 100);
+  const clampedPercent = Math.min(100, Math.max(0, rawPercent));
+  const remaining = Math.max(0, target - consumed).toFixed(1);
+  const spoons = (Number(remaining) / 12).toFixed(1);
 
   // Text values
   const consumedEl = document.getElementById('sugarConsumedVal');
@@ -322,81 +549,81 @@ function renderHomeDashboard() {
 
   if (consumedEl) consumedEl.innerText = consumed.toFixed(1);
   if (targetEl) targetEl.innerText = `${target.toFixed(1)} g`;
-  if (percentEl) percentEl.innerText = `${percent}%`;
-  if (ringPercentEl) ringPercentEl.innerText = `${percent}%`;
+  if (percentEl) percentEl.innerText = `${rawPercent}% Terpakai`;
+  if (ringPercentEl) ringPercentEl.innerText = `${rawPercent}%`;
   if (remainingEl) remainingEl.innerText = `${remaining} g`;
-  if (spoonEl) spoonEl.innerText = `± ${spoons} sdm`;
+  if (spoonEl) spoonEl.innerText = `~${spoons} sdm`;
 
   // Status Badge Logic
   if (statusBadge) {
-    if (percent < 75) {
+    if (rawPercent < 75) {
       statusBadge.innerText = "Kondisi Aman";
       statusBadge.className = "pill-badge pill-success";
-    } else if (percent <= 100) {
+    } else if (rawPercent <= 100) {
       statusBadge.innerText = "Mendekati Batas";
       statusBadge.className = "pill-badge pill-warning";
     } else {
-      statusBadge.innerText = "Melebihi Batas!";
+      statusBadge.innerText = "Melebihi Batas";
       statusBadge.className = "pill-badge pill-danger";
     }
   }
 
-  // Circle Gauge SVG Stroke Dashoffset
-  // Circumference = 2 * PI * 66 ≈ 414.7
+  // Circle Gauge SVG Stroke Dashoffset (r = 64 => circumference = 2 * PI * 64 = 402.12)
   const circleFill = document.getElementById('sugarCircleFill');
   if (circleFill) {
-    const circumference = 414.7;
-    const offset = circumference - (percent / 100) * circumference;
-    circleFill.style.strokeDashoffset = offset;
-    circleFill.style.stroke = percent > 100 ? '#EF4444' : (percent > 75 ? '#F59E0B' : '#00A86B');
+    const circumference = 2 * Math.PI * 64;
+    const offset = circumference - (clampedPercent / 100) * circumference;
+    circleFill.style.strokeDasharray = circumference.toFixed(1);
+    circleFill.style.strokeDashoffset = offset.toFixed(1);
+    circleFill.style.stroke = rawPercent > 100 ? '#DC2626' : (rawPercent >= 75 ? '#D97706' : '#059669');
   }
 
-  // Render Today's Log
+  updateHomeNotifDot();
+
+  // Render Today's Log (with proper empty state / R-27)
   const container = document.getElementById('homeRecentLogsContainer');
   if (container) {
     const todayLogs = appState.historyItems.filter(item => item.dayGroup === 'Hari Ini');
-    container.innerHTML = todayLogs.map(item => {
-      const iconHtml = getFigmaProductIconHtml(item.name, item.category);
-      let badgeBg = '#D1FAE5';
-      let badgeColor = '#065F46';
-      let dotColor = '#00A86B';
-      let sugarColor = '#00A86B';
-
-      if (item.level === 'Sedang') {
-        badgeBg = '#FEF3C7';
-        badgeColor = '#B45309';
-        dotColor = '#D97706';
-        sugarColor = '#B45309';
-      } else if (item.level === 'Tinggi') {
-        badgeBg = '#FEE2E2';
-        badgeColor = '#DC2626';
-        dotColor = '#EF4444';
-        sugarColor = '#DC2626';
-      }
-
-      return `
-        <div class="log-item-card" style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; border: 1px solid #E2E8F0; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);">
-          <div style="display: flex; align-items: center; gap: 14px;">
-            ${iconHtml}
-            <div>
-              <h5 style="font-family: var(--font-heading); font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">${item.name}</h5>
-              <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748B;">
-                <span>${item.time}</span>
-                <span>•</span>
-                <span style="background: ${badgeBg}; color: ${badgeColor}; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; gap: 4px;">
-                  <span style="width: 5px; height: 5px; border-radius: 50%; background: ${dotColor};"></span>
-                  ${item.level}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div style="text-align: right;">
-            <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: ${sugarColor}; line-height: 1;">${item.sugar.toFixed(1)} g</div>
-            <span style="font-size: 11px; color: #64748B;">gula</span>
+    if (todayLogs.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state-box" role="status">
+          <div class="empty-state-title">Belum ada catatan konsumsi hari ini</div>
+          <p class="empty-state-desc">Pindai label kemasan atau catat minuman/makanan Anda untuk memantau kuota gula harian.</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-primary" onclick="navigateTo('screen-smartscan')">Pindai Label</button>
+            <button type="button" class="btn-secondary" onclick="openManualLogModal()">Catat Manual</button>
           </div>
         </div>
       `;
-    }).join('');
+    } else {
+      container.innerHTML = todayLogs.map(item => {
+        const svgIcon = getProductSvgIcon(item.name, item.category);
+        const badgeClass = item.level === 'Rendah' ? 'pill-success' : (item.level === 'Sedang' ? 'pill-warning' : 'pill-danger');
+        const sugarColor = item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)');
+
+        return `
+          <div class="log-item-card">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                ${svgIcon}
+              </div>
+              <div class="log-item-details">
+                <h5>${item.name}</h5>
+                <div class="log-item-meta">
+                  <span>${item.time}</span>
+                  <span>•</span>
+                  <span class="pill-badge ${badgeClass}">${item.level}</span>
+                </div>
+              </div>
+            </div>
+            <div class="log-sugar-amount">
+              <span class="val" style="color: ${sugarColor};">${item.sugar.toFixed(1)} g</span>
+              <span class="unit">gula</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 }
 
@@ -408,6 +635,8 @@ function switchScanSample(productId) {
   if (!prod) return;
 
   appState.currentScannedProduct = prod;
+  const target = appState.todayStats.target || 30.0;
+  const pct = Math.round((prod.sugarPerServing / target) * 100);
 
   const ocrServing = document.getElementById('ocrTagServing');
   const ocrSugar = document.getElementById('ocrTagSugar');
@@ -416,26 +645,43 @@ function switchScanSample(productId) {
   const percentText = document.getElementById('scanPercentageText');
   const servingText = document.getElementById('scanServingText');
 
-  if (ocrServing) ocrServing.innerText = `Takaran Saji: ${prod.servingSize} (Terbaca Jelas)`;
-  if (ocrSugar) ocrSugar.innerText = `Gula Total: ${prod.sugarPerServing}g`;
+  if (ocrServing) ocrServing.innerText = `Takaran Saji: ${prod.servingSize}`;
+  if (ocrSugar) {
+    ocrSugar.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg><span>Terbaca Jelas: Gula Total ${prod.sugarPerServing.toFixed(1)}g</span>`;
+  }
   if (prodName) prodName.innerText = prod.name;
   if (sugarVal) {
-    sugarVal.innerText = `${prod.sugarPerServing}g Gula`;
-    sugarVal.style.color = prod.gradeColor;
+    sugarVal.innerText = `${prod.sugarPerServing.toFixed(1)}g Gula`;
+    sugarVal.className = `pill-badge ${prod.sugarPerServing > 20 ? 'pill-danger' : (prod.sugarPerServing > 10 ? 'pill-warning' : 'pill-success')}`;
   }
-  if (percentText) percentText.innerText = `• ${prod.warningPercentage}% Batas Harian (${appState.user.dailyTarget}g)`;
+  if (percentText) percentText.innerText = `${pct}% dari batas harian (${target.toFixed(1)}g)`;
   if (servingText) servingText.innerText = prod.servingDetails;
 }
 
 function triggerScanSimulation() {
   const laser = document.querySelector('.scanner-laser');
+  const overlay = document.getElementById('scanLoadingOverlay');
+  const shutterBtn = document.getElementById('scanShutterBtn');
+
   if (laser) {
     laser.style.animation = 'none';
     void laser.offsetWidth;
-    laser.style.animation = 'laserScan 1.2s ease-in-out';
+    laser.style.animation = 'laserScan 1.1s ease-in-out';
   }
+  if (overlay) overlay.classList.add('active');
+  if (shutterBtn) {
+    shutterBtn.disabled = true;
+    shutterBtn.setAttribute('aria-busy', 'true');
+  }
+
   setTimeout(() => {
-    alert("SmartScan berhasil mengenali tabel nutrisi BPOM kemasan!");
+    if (overlay) overlay.classList.remove('active');
+    if (shutterBtn) {
+      shutterBtn.disabled = false;
+      shutterBtn.removeAttribute('aria-busy');
+    }
+    const prod = appState.currentScannedProduct;
+    showToast(`Label gizi terbaca: ${prod ? prod.name : 'Produk'} (${prod ? prod.sugarPerServing.toFixed(1) : '18.0'}g gula).`);
   }, 800);
 }
 
@@ -458,47 +704,131 @@ function viewScannedProductDetail() {
 // ============================================================
 // 7. PRODUCT ANALYSIS SCREEN
 // ============================================================
+function updateBookmarkUI(prodId) {
+  const isSaved = appState.watchlist.includes(prodId);
+  const icon = document.getElementById('prodBookmarkIcon');
+  const label = document.getElementById('prodBookmarkLabel');
+  const headerBtn = document.getElementById('prodBookmarkBtn');
+
+  if (icon) {
+    icon.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+    icon.style.color = isSaved ? 'var(--primary)' : 'currentColor';
+  }
+  if (label) {
+    label.innerText = isSaved ? 'Tersimpan di Daftar Pantauan' : 'Simpan ke Daftar Pantauan';
+  }
+  if (headerBtn) {
+    headerBtn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+  }
+}
+
+function bookmarkProduct() {
+  const prod = appState.currentScannedProduct || window.SWEET_LIMIT_DATA.productsCatalog[0];
+  if (!prod) return;
+  const idx = appState.watchlist.indexOf(prod.id);
+  if (idx >= 0) {
+    appState.watchlist.splice(idx, 1);
+    showToast(`"${prod.name}" dihapus dari daftar pantauan.`);
+  } else {
+    appState.watchlist.push(prod.id);
+    showToast(`"${prod.name}" disimpan ke daftar pantauan.`);
+  }
+  updateBookmarkUI(prod.id);
+}
+
 function loadProductAnalysisScreen(prod) {
   if (!prod) prod = window.SWEET_LIMIT_DATA.productsCatalog[0];
+  appState.currentScannedProduct = prod;
 
-  document.getElementById('prodAnalysisCat').innerText = prod.categoryName;
-  document.getElementById('prodAnalysisTitle').innerText = prod.name;
-  document.getElementById('prodAnalysisServing').innerText = `Takaran saji: ${prod.servingSize}`;
+  const target = appState.todayStats.target || 30.0;
+  const pct = Math.round((prod.sugarPerServing / target) * 100);
+  const clampedPct = Math.min(100, pct);
+  const remainingFromTarget = Math.max(0, target - prod.sugarPerServing).toFixed(1);
+  const spoons = (prod.sugarPerServing / 4).toFixed(1);
+  const isHigh = pct >= 70;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = val;
+  };
+  const setHtml = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = val;
+  };
+
+  setText('prodAnalysisCat', prod.categoryName);
+  setText('prodAnalysisTitle', prod.name);
+  setText('prodAnalysisServing', `Takaran saji: ${prod.servingSize}`);
+  setText('prodPackagingLabel', prod.packaging);
+  setText('prodGradeText', prod.grade);
+  setText('prodSugarText', `${prod.sugarPerServing.toFixed(1)}g / sajian`);
+  setText('prodTargetSub', `Batas Harian Anda: ${target.toFixed(1)} g`);
+  setText('prodWarningPercent', `${pct}%`);
+  setText('prodSugarImpactLabel', `Produk ini: ${prod.sugarPerServing.toFixed(1)} g`);
+  setText(
+    'prodRemainingAfterLabel',
+    pct > 100
+      ? `Melebihi target ${(prod.sugarPerServing - target).toFixed(1)} g`
+      : `Sisa dari target: ${remainingFromTarget} g`
+  );
+  setHtml(
+    'prodWarningDesc',
+    `Mengandung <strong>${pct}% dari batas harian Anda (${target.toFixed(1)} g)</strong>. ${
+      pct > 100
+        ? 'Satu sajian sudah melewati batas gula harian Anda.'
+        : pct >= 70
+          ? 'Mengonsumsi produk ini menyisakan sedikit ruang untuk makanan/minuman manis lainnya hari ini.'
+          : 'Masih dapat masuk ke alokasi harian bila konsumsi lain tetap rendah gula.'
+    }`
+  );
+  setText('prodSpoonDesc', `Setara dengan ${spoons} sendok teh gula pasir`);
 
   const gradeBadge = document.getElementById('prodGradeBadge');
-  const gradeBanner = document.getElementById('prodGradeBanner');
-  const sugarAmt = document.getElementById('prodSugarAmount');
-  const packaging = document.getElementById('prodPackagingLabel');
-
   if (gradeBadge) {
-    gradeBadge.innerText = prod.grade;
-    gradeBadge.style.background = prod.gradeColor;
+    gradeBadge.className = `pill-badge ${isHigh ? 'pill-danger' : (pct >= 40 ? 'pill-warning' : 'pill-success')}`;
   }
-  if (gradeBanner) {
-    gradeBanner.style.background = prod.gradeBg;
-    gradeBanner.style.borderColor = prod.gradeColor;
+  const progressFill = document.getElementById('prodWarningProgressFill');
+  if (progressFill) {
+    progressFill.style.width = `${clampedPct}%`;
+    progressFill.style.background = isHigh ? 'var(--danger)' : (pct >= 40 ? 'var(--warning)' : 'var(--primary)');
   }
-  if (sugarAmt) {
-    sugarAmt.innerText = `${prod.sugarPerServing}g`;
-    sugarAmt.style.color = prod.gradeColor;
+  const pctEl = document.getElementById('prodWarningPercent');
+  if (pctEl) {
+    pctEl.style.color = isHigh ? 'var(--danger)' : (pct >= 40 ? 'var(--warning)' : 'var(--primary)');
   }
-  if (packaging) {
-    packaging.innerText = prod.packaging;
-    packaging.style.color = prod.gradeColor;
-  }
-
-  // Warning & Spoons
-  document.getElementById('prodWarningPercent').innerText = `${prod.warningPercentage}% Batas`;
-  document.getElementById('prodWarningDesc').innerHTML = prod.description;
-  document.getElementById('prodSpoonDesc').innerText = `Setara dengan ${prod.spoonEquiv} sendok teh gula pasir (1 sdt ≈ 4g)`;
 
   // Nutrition Table
-  document.getElementById('tableServing').innerText = prod.servingDetails;
-  document.getElementById('tableCalories').innerText = `${prod.calories} kkal`;
-  document.getElementById('tableSodium').innerText = `${prod.sodium} mg`;
-  document.getElementById('tableSugarTotal').innerText = `${prod.sugarPerServing} g`;
-  document.getElementById('tableSucrose').innerText = `${prod.sucrose} g`;
-  document.getElementById('tableGlucose').innerText = `${prod.naturalGlucose} g`;
+  setText('tableServing', prod.servingDetails);
+  setHtml('tableCalories', `${prod.calories} <span style="font-size: 11px; font-weight: 600;">kkal</span>`);
+  setHtml('tableSodium', `${prod.sodium} <span style="font-size: 11px; font-weight: 600;">mg</span>`);
+  setText('tableSugarTotal', `${prod.sugarPerServing.toFixed(1)} g`);
+  setText('tableSucrose', `${prod.sucrose.toFixed(1)} g`);
+  setText('tableGlucose', `${prod.naturalGlucose.toFixed(1)} g`);
+
+  // Alternatives list
+  const altContainer = document.getElementById('prodAlternativesContainer');
+  if (altContainer && Array.isArray(prod.alternatives)) {
+    altContainer.innerHTML = prod.alternatives.map(alt => `
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="log-icon-thumb" style="background: #ECFDF5; color: var(--primary); width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">${alt.name}</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${alt.desc}</div>
+          </div>
+        </div>
+        <span class="pill-badge pill-success" style="font-size: 11px; font-weight: 700;">${alt.sugar}</span>
+      </div>
+    `).join('');
+  }
+
+  updateBookmarkUI(prod.id);
+}
+
+function addProductToDailyLog() {
+  addCurrentProductToTodayLog();
 }
 
 function addCurrentProductToTodayLog() {
@@ -518,10 +848,12 @@ function addCurrentProductToTodayLog() {
   };
 
   appState.historyItems.unshift(newLog);
-  appState.todayStats.consumed += prod.sugarPerServing;
+  recomputeTodayConsumed();
 
   renderHomeDashboard();
-  alert(`Berhasil menambahkan "${prod.name}" (+${prod.sugarPerServing}g gula) ke catatan hari ini!`);
+  renderProfileScreen();
+  updateCalculatorSimulation();
+  showToast(`"${prod.name}" (+${prod.sugarPerServing.toFixed(1)}g gula) ditambahkan ke catatan hari ini.`);
   navigateTo('screen-home');
 }
 
@@ -537,17 +869,45 @@ const CALC_RECIPES = {
 };
 
 function updateCalculatorSimulation() {
+  const consumed = recomputeTodayConsumed();
+  const target = appState.todayStats.target || 30.0;
+  const remainingQuota = Math.max(0, target - consumed);
+  const consumedPct = Math.round((consumed / target) * 100);
+  const clampedUsedPct = Math.min(100, consumedPct);
+
+  // Sync top summary metrics with live todayStats
+  const targetValEl = document.getElementById('calcTargetVal');
+  const consumedValEl = document.getElementById('calcConsumedVal');
+  const consumedPctEl = document.getElementById('calcConsumedPct');
+  const remainingValEl = document.getElementById('calcRemainingVal');
+  const usedBarEl = document.getElementById('calcUsedBar');
+  const remainBarEl = document.getElementById('calcRemainBar');
+  const targetMaxEl = document.getElementById('calcTargetMaxLabel');
+
+  if (targetValEl) targetValEl.innerHTML = `${target.toFixed(1)}<span style="font-size: 12px;">g</span>`;
+  if (consumedValEl) consumedValEl.innerHTML = `${consumed.toFixed(1)}<span style="font-size: 12px;">g</span>`;
+  if (consumedPctEl) consumedPctEl.innerText = `${consumedPct}% Batas`;
+  if (remainingValEl) remainingValEl.innerHTML = `${remainingQuota.toFixed(1)}<span style="font-size: 12px;">g</span>`;
+  if (usedBarEl) usedBarEl.style.width = `${clampedUsedPct}%`;
+  if (remainBarEl) remainBarEl.style.width = `${Math.max(0, 100 - clampedUsedPct)}%`;
+  if (targetMaxEl) targetMaxEl.innerText = `${target.toFixed(1)}g`;
+
   const prodKey = document.getElementById('calcProductSelect')?.value || 'boba';
   const portion = parseFloat(document.getElementById('portionRangeSlider')?.value) || 1.5;
   const recipe = CALC_RECIPES[prodKey] || CALC_RECIPES.boba;
 
-  const totalSugar = (recipe.baseSugar * portion).toFixed(1);
+  const totalSugarNum = Number((recipe.baseSugar * portion).toFixed(1));
+  const totalSugar = totalSugarNum.toFixed(1);
   const totalMl = Math.round(recipe.baseMl * portion);
-  const spoons = (totalSugar / 4).toFixed(1);
+  const spoons = (totalSugarNum / 4).toFixed(1);
+  const walkMinutes = Math.max(5, Math.round((totalSugarNum * 4) / 3.2));
+  const halfSugar = (totalSugarNum / 2).toFixed(1);
 
   // Update labels
   const portionText = document.getElementById('portionValueText');
-  if (portionText) portionText.innerText = `${portion} gelas (${totalMl}ml)`;
+  if (portionText) portionText.innerText = `${portion} porsi (${totalMl}${prodKey === 'donut' ? 'g' : 'ml'})`;
+  const portionBadge = document.getElementById('calcPortionMlBadge');
+  if (portionBadge) portionBadge.innerText = `Ukuran: ${totalMl} ${prodKey === 'donut' ? 'g' : 'ml'}`;
 
   const sugarNum = document.getElementById('calcEstimatedSugar');
   if (sugarNum) sugarNum.innerHTML = `${totalSugar} <span style="font-size: 18px;">gram</span>`;
@@ -555,38 +915,62 @@ function updateCalculatorSimulation() {
   const spoonEq = document.getElementById('calcSpoonEquivalent');
   if (spoonEq) spoonEq.innerText = `Setara ~${spoons} sendok teh gula pasir`;
 
-  // Warning thresholds
-  const remainingQuota = Math.max(0, appState.todayStats.target - appState.todayStats.consumed);
-  const isOver = totalSugar > remainingQuota;
-  const overAmount = (totalSugar - remainingQuota).toFixed(1);
+  const burnEl = document.getElementById('calcBurnAdvice');
+  if (burnEl) {
+    burnEl.innerHTML = `<strong>Estimasi Aktivitas:</strong> Setara jalan santai ~${walkMinutes} menit (~${Math.round(totalSugarNum * 4)} kkal dari gula).`;
+  }
+  const altEl = document.getElementById('calcAltAdvice');
+  if (altEl) {
+    altEl.innerHTML = `<strong>Saran Alternatif:</strong> Pilih opsi 50% lebih sedikit gula (~${halfSugar}g gula).`;
+  }
+
+  // Warning thresholds (numeric comparison)
+  const isOver = totalSugarNum > remainingQuota;
+  const overAmount = Math.max(0, totalSugarNum - remainingQuota).toFixed(1);
 
   const container = document.getElementById('calcResultContainer');
   const pill = document.getElementById('calcWarningPill');
   const msg = document.getElementById('calcOverLimitMsg');
+  const ring = document.getElementById('calcOverBadgeRing');
+  const ringText = document.getElementById('calcOverBadgeText');
 
   if (isOver) {
     if (container) {
-      container.style.borderColor = '#F87171';
+      container.style.borderColor = '#FCA5A5';
       container.style.background = '#FFF5F5';
     }
+    if (sugarNum) sugarNum.style.color = '#DC2626';
     if (pill) {
-      pill.innerText = "OVER LIMIT";
+      pill.innerText = "Melebihi Batas";
       pill.className = "pill-badge pill-danger";
     }
+    if (ring) {
+      ring.style.borderColor = '#DC2626';
+      ring.style.color = '#DC2626';
+    }
+    if (ringText) ringText.innerText = "LEBIH";
     if (msg) {
-      msg.innerHTML = `<strong>Melebihi Jatah Aman Harian!</strong> Melebihi sisa jatah harian Anda sebesar ${overAmount} gram.`;
+      msg.style.color = '#7F1D1D';
+      msg.innerHTML = `<strong>Melebihi Jatah Aman Harian.</strong> Melebihi sisa kuota hari ini (${remainingQuota.toFixed(1)}g) sebesar ${overAmount} gram.`;
     }
   } else {
     if (container) {
-      container.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-      container.style.background = '#F0FDF4';
+      container.style.borderColor = '#A7F3D0';
+      container.style.background = '#ECFDF5';
     }
+    if (sugarNum) sugarNum.style.color = '#065F46';
     if (pill) {
-      pill.innerText = "DALAM BATAS SEHAT";
+      pill.innerText = "Dalam Batas Aman";
       pill.className = "pill-badge pill-success";
     }
+    if (ring) {
+      ring.style.borderColor = '#059669';
+      ring.style.color = '#059669';
+    }
+    if (ringText) ringText.innerText = "AMAN";
     if (msg) {
-      msg.innerHTML = `<strong>Aman Dikonsumsi!</strong> Masih muat di dalam sisa jatah harian (${remainingQuota.toFixed(1)}g).`;
+      msg.style.color = '#065F46';
+      msg.innerHTML = `<strong>Masih Dalam Batas Aman.</strong> Tersisa ${(remainingQuota - totalSugarNum).toFixed(1)}g dari kuota harian Anda setelah konsumsi ini.`;
     }
   }
 }
@@ -604,17 +988,19 @@ function logCalculatorResult() {
     time: "Baru Saja",
     date: "2024-05-24",
     dayGroup: "Hari Ini",
-    category: "minuman",
+    category: prodKey === 'donut' ? "camilan" : "minuman",
     sugar: sugar,
     serving: `${portion} porsi`,
     level: sugar > 20 ? "Tinggi" : (sugar > 10 ? "Sedang" : "Rendah"),
-    color: sugar > 20 ? "#EF4444" : "#F59E0B"
+    color: sugar > 20 ? "#DC2626" : (sugar > 10 ? "#D97706" : "#059669")
   };
 
   appState.historyItems.unshift(newLog);
-  appState.todayStats.consumed += sugar;
+  recomputeTodayConsumed();
   renderHomeDashboard();
-  alert(`Berhasil mencatat "${newLog.name}" (+${sugar}g) ke riwayat konsumsi!`);
+  renderProfileScreen();
+  updateCalculatorSimulation();
+  showToast(`"${newLog.name}" (+${sugar.toFixed(1)}g gula) dicatat ke riwayat konsumsi.`);
   navigateTo('screen-history');
 }
 
@@ -650,7 +1036,54 @@ function filterHistoryLogs() {
   renderHistoryScreen();
 }
 
+function resetHistoryFilters() {
+  appState.activeCategoryFilter = 'all';
+  appState.activeTimeFilter = 'month';
+  const searchEl = document.getElementById('historySearchInput');
+  if (searchEl) searchEl.value = '';
+  document.querySelectorAll('.cat-pill').forEach((p, idx) => p.classList.toggle('active', idx === 0));
+  filterHistoryByTime('month');
+}
+
 function renderHistoryScreen() {
+  // Reconcile weekly summary card from weeklyTrend & live daily target
+  const target = appState.todayStats.target || 30.0;
+  const weeklyData = appState.weeklyTrend;
+  const weeklyTotal = weeklyData.reduce((acc, d) => acc + d.sugar, 0);
+  const weeklyAvg = weeklyTotal / weeklyData.length;
+  const safeDaysCount = weeklyData.filter(d => d.sugar <= target).length;
+  const weeklyBudget = target * weeklyData.length;
+  const weeklyPct = Math.min(100, Math.round((weeklyTotal / weeklyBudget) * 100));
+  const pctBelowTarget = Math.round(((target - weeklyAvg) / target) * 100);
+
+  const wTotalEl = document.getElementById('historyWeeklyTotal');
+  const wAvgEl = document.getElementById('historyWeeklyAvg');
+  const wTargetEl = document.getElementById('historyWeeklyTarget');
+  const wProgEl = document.getElementById('historyWeeklyProgress');
+  const wStatusEl = document.getElementById('historyWeeklyStatusBadge');
+  const wDaysEl = document.getElementById('historyWeeklyDays');
+  const insightEl = document.getElementById('historyInsightBanner');
+
+  if (wTotalEl) wTotalEl.innerText = weeklyTotal.toFixed(1);
+  if (wAvgEl) wAvgEl.innerText = `${weeklyAvg.toFixed(1)} g / hari`;
+  if (wTargetEl) wTargetEl.innerText = `${target.toFixed(1)} g / hari`;
+  if (wProgEl) wProgEl.style.width = `${weeklyPct}%`;
+  if (wStatusEl) {
+    wStatusEl.innerText = `${safeDaysCount}/${weeklyData.length} Hari Aman`;
+    wStatusEl.className = `pill-badge ${safeDaysCount >= 5 ? 'pill-success' : 'pill-warning'}`;
+  }
+  if (wDaysEl) {
+    wDaysEl.innerHTML = weeklyData.map(d => {
+      const over = d.sugar > target;
+      return `<div style="${over ? 'color: var(--danger); font-weight: 700;' : ''}">${d.day}<br><small>${d.sugar}g</small></div>`;
+    }).join('');
+  }
+  if (insightEl) {
+    insightEl.innerText = pctBelowTarget >= 0
+      ? `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) berada ${pctBelowTarget}% di bawah batas harian ${target.toFixed(1)} g.`
+      : `Rata-rata harian Anda minggu ini (${weeklyAvg.toFixed(1)} g) melampaui batas harian ${target.toFixed(1)} g sebesar ${Math.abs(pctBelowTarget)}%.`;
+  }
+
   const container = document.getElementById('historyLogsListContainer');
   if (!container) return;
 
@@ -659,7 +1092,13 @@ function renderHistoryScreen() {
   let filtered = appState.historyItems.filter(item => {
     const matchesCat = appState.activeCategoryFilter === 'all' || item.category === appState.activeCategoryFilter;
     const matchesSearch = item.name.toLowerCase().includes(searchQuery) || item.brand.toLowerCase().includes(searchQuery);
-    return matchesCat && matchesSearch;
+    let matchesTime = true;
+    if (appState.activeTimeFilter === 'today') {
+      matchesTime = item.dayGroup === 'Hari Ini';
+    } else if (appState.activeTimeFilter === 'week') {
+      matchesTime = ['Hari Ini', 'Kemarin', 'Minggu Ini'].includes(item.dayGroup);
+    }
+    return matchesCat && matchesSearch && matchesTime;
   });
 
   // Group by dayGroup
@@ -670,13 +1109,29 @@ function renderHistoryScreen() {
   });
 
   if (Object.keys(groups).length === 0) {
-    container.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 12px;">Tidak ada riwayat produk yang cocok.</div>`;
+    container.innerHTML = `
+      <div class="empty-state-box" role="status">
+        <div class="empty-state-title">Tidak ada catatan yang cocok</div>
+        <p class="empty-state-desc">Ubah kata kunci pencarian, kategori, atau rentang waktu untuk melihat riwayat konsumsi Anda.</p>
+        <div class="empty-state-actions">
+          <button type="button" class="btn-secondary" onclick="resetHistoryFilters()">Reset Filter</button>
+          <button type="button" class="btn-primary" onclick="openManualLogModal()">Catat Manual</button>
+        </div>
+      </div>
+    `;
     return;
   }
 
+  const groupDates = {
+    'Hari Ini': '24 Mei 2024',
+    'Kemarin': '23 Mei 2024',
+    'Minggu Ini': '19 Mei 2024',
+    'Awal Bulan': '9 Mei 2024'
+  };
+
   container.innerHTML = Object.entries(groups).map(([groupName, items]) => {
     const totalSugar = items.reduce((acc, cur) => acc + cur.sugar, 0).toFixed(1);
-    const dateSubtext = groupName === 'Hari Ini' ? '24 Mei 2024' : '23 Mei 2024';
+    const dateSubtext = groupDates[groupName] || items[0]?.date || '';
     return `
       <div style="margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -694,7 +1149,7 @@ function renderHistoryScreen() {
           return `
             <div class="log-item-card">
               <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="log-icon-thumb" style="background: ${iconBg}; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   ${svgIcon}
                 </div>
                 <div class="log-item-details">
@@ -707,8 +1162,8 @@ function renderHistoryScreen() {
                 </div>
               </div>
               <div class="log-sugar-amount">
-                <span class="val" style="color: ${item.level === 'Tinggi' ? '#DC2626' : (item.level === 'Sedang' ? '#B45309' : '#0F172A')};">${item.sugar.toFixed(1)} g</span>
-                <span class="pill-badge ${badgeClass}" style="font-size: 9px; padding: 2px 6px; margin-top: 3px;">${item.level}</span>
+                <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${item.sugar.toFixed(1)} g</span>
+                <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${item.level}</span>
               </div>
             </div>
           `;
@@ -723,14 +1178,117 @@ function renderHistoryScreen() {
 // ============================================================
 function switchTrendPeriod(period) {
   appState.trendPeriod = period;
+  appState.selectedTrendIndex = period === 'week' ? 2 : 2;
   const btnWeek = document.getElementById('tabTrendWeek');
   const btnMonth = document.getElementById('tabTrendMonth');
   if (period === 'week') {
-    btnWeek.classList.add('active');
-    btnMonth.classList.remove('active');
+    if (btnWeek) btnWeek.classList.add('active');
+    if (btnMonth) btnMonth.classList.remove('active');
   } else {
-    btnMonth.classList.add('active');
-    btnWeek.classList.remove('active');
+    if (btnMonth) btnMonth.classList.add('active');
+    if (btnWeek) btnWeek.classList.remove('active');
+  }
+  renderTrendsScreen();
+}
+
+function selectTrendBar(index) {
+  appState.selectedTrendIndex = index;
+  renderTrendsScreen();
+}
+
+function renderTrendsScreen() {
+  const target = appState.todayStats.target || 30.0;
+  const isWeek = appState.trendPeriod === 'week';
+  const avgEl = document.getElementById('trendAvgVal');
+  const deltaEl = document.getElementById('trendDeltaBadge');
+  const discEl = document.getElementById('trendDisciplineVal');
+  const headingEl = document.getElementById('trendChartHeading');
+  const tooltipEl = document.getElementById('trendTooltipBanner');
+  const barsContainer = document.getElementById('trendBarsContainer');
+
+  if (!barsContainer) return;
+
+  const maxScale = Math.max(40, target + 10);
+  const maxBarPx = 112;
+  const thresholdBottomPx = Math.round((target / maxScale) * maxBarPx) + 28;
+
+  if (isWeek) {
+    const data = appState.weeklyTrend;
+    const total = data.reduce((acc, d) => acc + d.sugar, 0);
+    const avg = total / data.length;
+    const safeDays = data.filter(d => d.sugar <= target).length;
+    const pctBelow = Math.round(((target - avg) / target) * 100);
+    const activeIdx = Math.min(appState.selectedTrendIndex, data.length - 1);
+    const selected = data[activeIdx] || data[0];
+
+    if (avgEl) avgEl.innerHTML = `${avg.toFixed(1)} <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>`;
+    if (deltaEl) {
+      deltaEl.innerText = pctBelow >= 0 ? `${pctBelow}% di bawah batas` : `${Math.abs(pctBelow)}% di atas batas`;
+      deltaEl.className = `pill-badge ${pctBelow >= 0 ? 'pill-success' : 'pill-danger'}`;
+    }
+    if (discEl) discEl.innerHTML = `${safeDays} <span style="font-size: 13px; color: var(--text-muted);">/ ${data.length} Hari</span>`;
+    if (headingEl) headingEl.innerText = 'Distribusi Mingguan (16–22 Mei)';
+
+    if (tooltipEl && selected) {
+      const diff = selected.sugar - target;
+      const diffText = diff > 0
+        ? `(+${diff.toFixed(1)}g di atas batas ${target.toFixed(0)}g)`
+        : `(${Math.abs(diff).toFixed(1)}g di bawah batas ${target.toFixed(0)}g)`;
+      tooltipEl.innerText = `${selected.day}, ${selected.date}: ${selected.sugar.toFixed(1)}g ${diffText}`;
+    }
+
+    barsContainer.innerHTML = `
+      <div class="chart-threshold-dash" style="bottom: ${thresholdBottomPx}px;"></div>
+      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${target.toFixed(0)}g</span>
+      ${data.map((d, idx) => {
+        const barH = Math.max(12, Math.round((Math.min(d.sugar, maxScale) / maxScale) * maxBarPx));
+        const isOver = d.sugar > target;
+        const isSel = idx === activeIdx;
+        return `
+          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${d.day} ${d.date}: ${d.sugar} gram">
+            <div class="chart-bar-stem ${isOver ? 'stem-over' : ''}" style="height: ${barH}px;"></div>
+            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${d.day}</span>
+          </button>
+        `;
+      }).join('')}
+    `;
+  } else {
+    const data = appState.monthlyTrend;
+    const totalDays = data.reduce((acc, w) => acc + w.totalDays, 0);
+    const totalSugar = data.reduce((acc, w) => acc + w.totalSugar, 0);
+    const avg = totalSugar / totalDays;
+    const safeDays = data.reduce((acc, w) => acc + w.safeDays, 0);
+    const pctBelow = Math.round(((target - avg) / target) * 100);
+    const activeIdx = Math.min(appState.selectedTrendIndex, data.length - 1);
+    const selected = data[activeIdx] || data[0];
+
+    if (avgEl) avgEl.innerHTML = `${avg.toFixed(1)} <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>`;
+    if (deltaEl) {
+      deltaEl.innerText = pctBelow >= 0 ? `${pctBelow}% di bawah batas` : `${Math.abs(pctBelow)}% di atas batas`;
+      deltaEl.className = `pill-badge ${pctBelow >= 0 ? 'pill-success' : 'pill-danger'}`;
+    }
+    if (discEl) discEl.innerHTML = `${safeDays} <span style="font-size: 13px; color: var(--text-muted);">/ ${totalDays} Hari</span>`;
+    if (headingEl) headingEl.innerText = 'Rata-rata Harian Bulanan (Mei 2024)';
+
+    if (tooltipEl && selected) {
+      tooltipEl.innerText = `${selected.date}: rata-rata ${selected.avgDaily.toFixed(1)}g/hari (${selected.safeDays}/${selected.totalDays} hari aman)`;
+    }
+
+    barsContainer.innerHTML = `
+      <div class="chart-threshold-dash" style="bottom: ${thresholdBottomPx}px;"></div>
+      <span style="position: absolute; right: 0; bottom: ${thresholdBottomPx + 4}px; font-size: 11px; color: var(--danger); font-weight: 700; z-index: 6;">Batas ${target.toFixed(0)}g</span>
+      ${data.map((w, idx) => {
+        const barH = Math.max(12, Math.round((Math.min(w.avgDaily, maxScale) / maxScale) * maxBarPx));
+        const isOver = w.avgDaily > target;
+        const isSel = idx === activeIdx;
+        return `
+          <button type="button" class="chart-bar-column ${isSel ? 'selected' : ''}" onclick="selectTrendBar(${idx})" aria-label="${w.date}: rata-rata ${w.avgDaily} gram per hari">
+            <div class="chart-bar-stem ${isOver ? 'stem-over' : ''}" style="height: ${barH}px; width: 32px;"></div>
+            <span style="font-size: 11px; color: ${isOver ? 'var(--danger)' : 'var(--text-muted)'}; font-weight: ${isOver || isSel ? '700' : '500'};">${w.day}</span>
+          </button>
+        `;
+      }).join('')}
+    `;
   }
 }
 
@@ -738,34 +1296,51 @@ function switchTrendPeriod(period) {
 // 11. NOTIFICATIONS & REMINDERS SCREEN
 // ============================================================
 function renderNotificationsScreen() {
+  const activeCount = appState.schedules.filter(s => s.active).length;
+  const activeCountEl = document.getElementById('activeSchedulesCount');
+  const activeBadgeEl = document.getElementById('activeSchedulesStatusBadge');
+  if (activeCountEl) activeCountEl.innerText = `${activeCount} Jadwal Aktif`;
+  if (activeBadgeEl) {
+    activeBadgeEl.innerText = activeCount > 0 ? 'Aktif' : 'Nonaktif';
+    activeBadgeEl.className = `pill-badge ${activeCount > 0 ? 'pill-success' : 'pill-neutral'}`;
+  }
+
   const notifContainer = document.getElementById('notificationsListContainer');
   if (notifContainer) {
-    notifContainer.innerHTML = appState.notifications.map(n => {
-      const svgIcon = getNotifSvgIcon(n.title, n.tag);
-      let borderLeft = "3px solid #F59E0B";
-      if (n.title.includes("Camilan") || n.tag === "Kamera") {
-        borderLeft = "3px solid var(--primary)";
-      } else if (n.title.includes("Pencapaian") || n.tag === "Pencapaian") {
-        borderLeft = "3px solid var(--primary)";
-      }
-
-      return `
-        <div class="notif-item-card" style="border-left: ${borderLeft};">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="display: flex; align-items: center;">${svgIcon}</span>
-              <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--text-main);">${n.title}</h5>
-            </div>
-            <span style="font-size: 10px; color: var(--text-muted);">${n.time}</span>
-          </div>
-          <p style="font-size: 11.5px; color: var(--text-body); line-height: 1.4; margin-bottom: 6px;">${n.body || n.desc || ""}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px;">
-            <span class="pill-badge pill-neutral" style="font-size: 9.5px; padding: 1px 7px;">${n.tag}</span>
-            <span style="color: var(--primary); font-weight: 600; cursor: pointer;" onclick="alert('Notifikasi ditandai sudah dibaca')">Tandai Dibaca</span>
-          </div>
+    if (appState.notifications.length === 0) {
+      notifContainer.innerHTML = `
+        <div class="empty-state-box" role="status">
+          <div class="empty-state-title">Tidak ada notifikasi baru</div>
+          <p class="empty-state-desc">Pengingat asupan dan ringkasan harian Anda akan muncul di sini sesuai jadwal aktif.</p>
         </div>
       `;
-    }).join('');
+    } else {
+      notifContainer.innerHTML = appState.notifications.map(n => {
+        const svgIcon = getNotifSvgIcon(n.title, n.tag);
+        const iconColor = n.title.includes('Peringatan') ? 'var(--warning)' : 'var(--text-body)';
+
+        return `
+          <div class="notif-item-card" style="opacity: ${n.read ? '0.78' : '1'};">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="display: flex; align-items: center; color: ${iconColor};">${svgIcon}</span>
+                <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-main);">${n.title}</h5>
+                ${!n.read ? `<span aria-label="Belum dibaca" style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></span>` : ''}
+              </div>
+              <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${n.time}</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 8px;">${n.body || n.desc || ""}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px;">
+              <span class="pill-badge pill-neutral">${n.tag}</span>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" style="background: none; border: none; color: var(--primary-dark); font-weight: 600; font-size: 12px; cursor: pointer;" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
+                ${!n.read ? `<button type="button" style="background: none; border: none; color: var(--text-muted); font-weight: 500; font-size: 12px; cursor: pointer;" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 11px;">Dibaca</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   const schContainer = document.getElementById('schedulesListContainer');
@@ -774,20 +1349,30 @@ function renderNotificationsScreen() {
       <div class="setting-list-row" style="padding: 10px 0;">
         <div>
           <div style="font-size: 12.5px; font-weight: 600;">${s.name}</div>
-          <div style="font-size: 10.5px; color: var(--text-muted);">${s.desc}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">${s.desc}</div>
         </div>
         <label class="toggle-switch-ios">
-          <input type="checkbox" ${s.active ? 'checked' : ''} onchange="toggleSchedule('${s.id}', this.checked)">
+          <input type="checkbox" aria-label="${s.name}" ${s.active ? 'checked' : ''} onchange="toggleSchedule('${s.id}', this.checked)">
           <span class="toggle-track"></span>
         </label>
       </div>
     `).join('');
   }
+
+  updateHomeNotifDot();
 }
 
 function toggleSchedule(id, active) {
   const item = appState.schedules.find(s => s.id === id);
   if (item) item.active = active;
+  renderNotificationsScreen();
+  renderProfileScreen();
+}
+
+function markNotificationRead(id) {
+  const notif = appState.notifications.find(n => n.id === id);
+  if (notif) notif.read = true;
+  renderNotificationsScreen();
 }
 
 function markAllNotificationsRead() {
@@ -796,6 +1381,7 @@ function markAllNotificationsRead() {
 }
 
 function handleNotificationAction(notifId) {
+  markNotificationRead(notifId);
   if (notifId === 'notif-2') {
     navigateTo('screen-smartscan');
   } else if (notifId === 'notif-3') {
@@ -809,12 +1395,49 @@ function handleNotificationAction(notifId) {
 // 12. PROFILE & SETTINGS
 // ============================================================
 function renderProfileScreen() {
+  const consumed = recomputeTodayConsumed();
+  const target = appState.user.dailyTarget || appState.todayStats.target || 30.0;
+  const loadPct = Math.round((consumed / target) * 100);
+  const spoons = (target / 12).toFixed(1);
+  const weight = appState.user.weight || 64;
+  const height = appState.user.height || 172;
+  const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+  const bmiVal = Number(bmi);
+  const bmiLabel = bmiVal < 18.5 ? 'Kurang' : (bmiVal < 23 ? 'Normal' : (bmiVal < 25 ? 'Batas Atas' : 'Berlebih'));
+  const activeSchedules = appState.schedules.filter(s => s.active).length;
+
+  const sugarLoadEl = document.getElementById('profileSugarLoadVal');
+  if (sugarLoadEl) {
+    sugarLoadEl.innerText = `${loadPct}%`;
+    sugarLoadEl.style.color = loadPct > 100 ? 'var(--danger)' : (loadPct >= 75 ? 'var(--warning)' : 'var(--primary)');
+  }
+
+  const weightEl = document.getElementById('profileWeightVal');
+  if (weightEl) weightEl.innerHTML = `${weight} <small style="font-size: 11px; font-weight: 600; color: #64748B;">kg</small>`;
+
+  const heightEl = document.getElementById('profileHeightVal');
+  if (heightEl) heightEl.innerHTML = `${height} <small style="font-size: 11px; font-weight: 600; color: #64748B;">cm</small>`;
+
   const targetText = document.getElementById('profileDailyTargetText');
-  if (targetText) targetText.innerText = appState.user.dailyTarget.toFixed(1);
+  if (targetText) targetText.innerText = target.toFixed(1);
+
+  const targetSpoons = document.getElementById('profileDailyTargetSpoons');
+  if (targetSpoons) targetSpoons.innerText = `≈ ${spoons} sdm`;
+
+  const bioEl = document.getElementById('profileBiometricSummary');
+  if (bioEl) bioEl.innerText = `BB: ${weight} kg, TB: ${height} cm (IMT: ${bmi} ${bmiLabel})`;
+
+  const notifSumEl = document.getElementById('profileNotifSummary');
+  if (notifSumEl) notifSumEl.innerText = `${activeSchedules} jadwal pengingat aktif`;
 
   const unitBadge = document.getElementById('profileUnitBadge');
   if (unitBadge) {
     unitBadge.innerText = appState.user.unit === 'g' ? 'Gram (g)' : (appState.user.unit === 'sdt' ? 'Sendok Teh (sdt)' : 'Sendok Makan (sdm)');
+  }
+
+  const tagEl = document.getElementById('profileHealthTagText');
+  if (tagEl && appState.user.title) {
+    tagEl.innerText = appState.user.title;
   }
 }
 
@@ -829,19 +1452,30 @@ function cycleMeasuringUnit() {
 // 13. MODALS (MANUAL LOG, REMINDER, FIGMA COMPARE)
 // ============================================================
 function openManualLogModal() {
-  document.getElementById('manualLogModal').classList.add('active');
+  setFormError('manualLogError', '', ['manualLogName', 'manualLogSugar']);
+  openModalElement('manualLogModal');
 }
 
 function closeManualLogModal() {
-  document.getElementById('manualLogModal').classList.remove('active');
+  closeModalElement('manualLogModal');
 }
 
 function handleManualLogSubmit(e) {
   e.preventDefault();
-  const name = document.getElementById('manualLogName').value;
-  const sugar = parseFloat(document.getElementById('manualLogSugar').value);
-  const cat = document.getElementById('manualLogCategory').value;
-  const time = document.getElementById('manualLogTime').value || "Baru Saja";
+  const name = (document.getElementById('manualLogName')?.value || '').trim();
+  const sugar = parseFloat(document.getElementById('manualLogSugar')?.value);
+  const cat = document.getElementById('manualLogCategory')?.value || 'minuman';
+  const time = (document.getElementById('manualLogTime')?.value || '').trim() || "Baru Saja";
+
+  setFormError('manualLogError', '', ['manualLogName', 'manualLogSugar']);
+  if (name.length < 2) {
+    setFormError('manualLogError', 'Masukkan nama makanan atau minuman minimal 2 karakter.', ['manualLogName']);
+    return;
+  }
+  if (Number.isNaN(sugar) || sugar < 0 || sugar > 200) {
+    setFormError('manualLogError', 'Masukkan kadar gula antara 0 hingga 200 gram.', ['manualLogSugar']);
+    return;
+  }
 
   const newLog = {
     id: `log-${Date.now()}`,
@@ -851,33 +1485,48 @@ function handleManualLogSubmit(e) {
     date: "2024-05-24",
     dayGroup: "Hari Ini",
     category: cat,
-    sugar: sugar,
+    sugar: Number(sugar.toFixed(1)),
     serving: "1 porsi",
     level: sugar > 20 ? "Tinggi" : (sugar > 10 ? "Sedang" : "Rendah"),
-    color: sugar > 20 ? "#EF4444" : (sugar > 10 ? "#F59E0B" : "#10B981")
+    color: sugar > 20 ? "#DC2626" : (sugar > 10 ? "#D97706" : "#059669")
   };
 
   appState.historyItems.unshift(newLog);
-  appState.todayStats.consumed += sugar;
+  recomputeTodayConsumed();
 
+  const form = document.getElementById('manualLogForm');
+  if (form) form.reset();
   closeManualLogModal();
   renderHomeDashboard();
-  alert(`Berhasil mencatat "${name}" (${sugar}g) ke hari ini!`);
+  renderProfileScreen();
+  updateCalculatorSimulation();
+  showToast(`"${name}" (+${newLog.sugar.toFixed(1)}g gula) dicatat ke hari ini.`);
   navigateTo('screen-home');
 }
 
 function openAddReminderModal() {
-  document.getElementById('addReminderModal').classList.add('active');
+  setFormError('addReminderError', '', ['reminderTitle', 'reminderTime']);
+  openModalElement('addReminderModal');
 }
 
 function closeAddReminderModal() {
-  document.getElementById('addReminderModal').classList.remove('active');
+  closeModalElement('addReminderModal');
 }
 
 function handleAddReminderSubmit(e) {
   e.preventDefault();
-  const title = document.getElementById('reminderTitle').value;
-  const time = document.getElementById('reminderTime').value;
+  const title = (document.getElementById('reminderTitle')?.value || '').trim();
+  const time = (document.getElementById('reminderTime')?.value || '').trim();
+
+  setFormError('addReminderError', '', ['reminderTitle', 'reminderTime']);
+  if (title.length < 2) {
+    setFormError('addReminderError', 'Masukkan judul pengingat minimal 2 karakter.', ['reminderTitle']);
+    return;
+  }
+  if (!time) {
+    setFormError('addReminderError', 'Pilih waktu pengingat yang valid.', ['reminderTime']);
+    return;
+  }
 
   appState.schedules.push({
     id: `sch-${Date.now()}`,
@@ -886,17 +1535,20 @@ function handleAddReminderSubmit(e) {
     active: true
   });
 
+  const form = document.getElementById('addReminderForm');
+  if (form) form.reset();
   closeAddReminderModal();
   renderNotificationsScreen();
-  alert(`Jadwal pengingat "${title}" pada ${time} WIB berhasil diaktifkan!`);
+  renderProfileScreen();
+  showToast(`Pengingat "${title}" (${time} WIB) diaktifkan.`);
 }
 
 function openFigmaCompareModal() {
-  document.getElementById('figmaCompareModal').classList.add('active');
+  openModalElement('figmaCompareModal');
 }
 
 function closeFigmaCompareModal() {
-  document.getElementById('figmaCompareModal').classList.remove('active');
+  closeModalElement('figmaCompareModal');
 }
 
 function updateFigmaCompareImage(screenKey) {
@@ -913,14 +1565,34 @@ document.addEventListener('DOMContentLoaded', () => {
   updateLiveClock();
   setInterval(updateLiveClock, 30000);
 
-  // Initialize data and start on Splash or Home
-  loadProductAnalysisScreen(window.SWEET_LIMIT_DATA.productsCatalog[0]);
+  // Keyboard Escape & backdrop click close for all modals (WCAG / R-32)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+        closeModalElement(modal.id);
+      });
+    }
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModalElement(modal.id);
+      }
+    });
+  });
+
+  // Initialize data across all screens
+  recomputeTodayConsumed();
+  switchScanSample(appState.currentScannedProduct.id);
+  loadProductAnalysisScreen(appState.currentScannedProduct);
   renderHomeDashboard();
   renderHistoryScreen();
+  renderTrendsScreen();
   renderNotificationsScreen();
   renderProfileScreen();
   updateCalculatorSimulation();
 
-  // Set default view (Home screen or Splash)
+  // Set default view
   navigateTo('screen-home');
 });
