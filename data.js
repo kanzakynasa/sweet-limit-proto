@@ -6,7 +6,7 @@
 const INITIAL_DATA = {
   user: {
     name: "Budi Santoso",
-    title: "Pola Sehat Rendah Gula 🌱",
+    title: "Pola Sehat Rendah Gula",
     memberSince: "Maret 2024",
     age: 28,
     gender: "pria",
@@ -38,7 +38,7 @@ const INITIAL_DATA = {
       sugar: 14.0,
       serving: "250ml",
       level: "Sedang", // Rendah, Sedang, Tinggi
-      color: "#F59E0B"
+      color: "#B45309"
     },
     {
       id: "log-2",
@@ -51,7 +51,7 @@ const INITIAL_DATA = {
       sugar: 4.5,
       serving: "120g",
       level: "Rendah",
-      color: "#10B981"
+      color: "#059669"
     },
     {
       id: "log-3",
@@ -64,7 +64,7 @@ const INITIAL_DATA = {
       sugar: 2.0,
       serving: "30g",
       level: "Rendah",
-      color: "#10B981"
+      color: "#059669"
     },
     {
       id: "log-4",
@@ -77,7 +77,7 @@ const INITIAL_DATA = {
       sugar: 18.0,
       serving: "200ml",
       level: "Tinggi",
-      color: "#EF4444"
+      color: "#DC2626"
     },
     {
       id: "log-5",
@@ -90,7 +90,7 @@ const INITIAL_DATA = {
       sugar: 8.0,
       serving: "Regular (250ml)",
       level: "Sedang",
-      color: "#F59E0B"
+      color: "#B45309"
     },
     {
       id: "log-6",
@@ -159,7 +159,7 @@ const INITIAL_DATA = {
       servingDetails: "350 ml (1 botol)",
       packaging: "Kemasan Botol",
       grade: "TINGGI GULA",
-      gradeColor: "#EF4444",
+      gradeColor: "#DC2626",
       gradeBg: "#FEE2E2",
       sugarPerServing: 24.0,
       calories: 130,
@@ -192,7 +192,7 @@ const INITIAL_DATA = {
       servingDetails: "250 ml (1 sajian)",
       packaging: "Kemasan Kotak Tetra",
       grade: "SEDANG",
-      gradeColor: "#F59E0B",
+      gradeColor: "#B45309",
       gradeBg: "#FEF3C7",
       sugarPerServing: 18.0,
       calories: 90,
@@ -246,7 +246,7 @@ const INITIAL_DATA = {
       servingDetails: "330 ml",
       packaging: "Kemasan Kaleng",
       grade: "TINGGI GULA",
-      gradeColor: "#EF4444",
+      gradeColor: "#DC2626",
       gradeBg: "#FEE2E2",
       sugarPerServing: 35.0,
       calories: 140,
@@ -274,7 +274,7 @@ const INITIAL_DATA = {
       time: "15 mnt lalu",
       read: false,
       tag: "68% batas harian",
-      tagColor: "#F59E0B",
+      tagColor: "#B45309",
       tagBg: "#FEF3C7",
       body: "Anda telah mengonsumsi 20.5g gula hari ini. Sisa kuota aman 9.5g untuk makan malam.",
       actionText: "Lihat Ringkasan"
@@ -285,7 +285,7 @@ const INITIAL_DATA = {
       time: "3 jam lalu",
       read: false,
       tag: "Pengingat Rutin",
-      tagColor: "#10B981",
+      tagColor: "#059669",
       tagBg: "#D1FAE5",
       body: "Jangan lupa pindai label kemasan minuman Anda untuk memastikan kadar gula tetap terkontrol.",
       actionText: "Pindai Produk Sekarang"
@@ -296,7 +296,7 @@ const INITIAL_DATA = {
       time: "Kemarin",
       read: true,
       tag: "Disiplin Sehat",
-      tagColor: "#10B981",
+      tagColor: "#059669",
       tagBg: "#D1FAE5",
       body: "Hebat! Anda berhasil 5 hari berturut-turut di bawah batas rekomendasi konsumsi gula BPOM. Pertahankan!",
       actionText: "Lihat Laporan"

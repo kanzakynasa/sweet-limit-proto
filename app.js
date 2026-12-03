@@ -1,56 +1,36 @@
 
-function getFigmaProductIconHtml(name, category) {
-  const n = (name || '').toLowerCase();
-  if (n.includes('teh') || n.includes('tea')) {
-    return `<img src="assets/icon_tea.png" alt="Teh" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else if (n.includes('yogurt') || n.includes('bio')) {
-    return `<img src="assets/icon_yogurt.png" alt="Yogurt" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else if (n.includes('biskuit') || n.includes('snack') || category === 'camilan') {
-    return `<img src="assets/icon_biscuit.png" alt="Biskuit" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  } else {
-    return `<img src="assets/icon_tea.png" alt="Minuman" style="width: 48px; height: 48px; border-radius: 12px; object-fit: contain;">`;
-  }
-}
-
-
 // ============================================================
-// CLEAN VECTOR SVG HELPERS (ANTI-SLOP STANDARD)
+// UNIFIED VECTOR SVG ICON HELPERS (ONE SET, ONE STROKE, NEUTRAL CHROME)
 // ============================================================
 function getProductSvgIcon(name, category) {
   const n = (name || '').toLowerCase();
   const c = (category || '').toLowerCase();
 
   if (n.includes('kopi') || n.includes('coffee')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`;
   } else if (n.includes('yogurt') || n.includes('bio')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 12V7a5 5 0 0 1 10 0v5"/><circle cx="12" cy="7" r="1.5"/></svg>`;
-  } else if (n.includes('biskuit') || n.includes('snack') || c.includes('camilan')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="8.5" r="1.5" fill="#9333EA"/><circle cx="15.5" cy="9.5" r="1.5" fill="#9333EA"/><circle cx="10" cy="15" r="1.5" fill="#9333EA"/><circle cx="15" cy="14" r="1.5" fill="#9333EA"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 12V7a5 5 0 0 1 10 0v5"/></svg>`;
+  } else if (n.includes('biskuit') || n.includes('snack') || n.includes('keripik') || c.includes('camilan')) {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/></svg>`;
   } else if (n.includes('susu') || n.includes('milk') || n.includes('uht')) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 4H6l1-4Z"/><rect x="6" y="6" width="12" height="15" rx="2"/><line x1="10" y1="11" x2="14" y2="11"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l1 4H6l1-4Z"/><rect x="6" y="6" width="12" height="15" rx="2"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
   } else {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v4H8z"/><path d="M6 6h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v4H8z"/><path d="M6 6h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
   }
 }
 
-function getProductIconBg(name, category) {
-  const n = (name || '').toLowerCase();
-  const c = (category || '').toLowerCase();
-  if (n.includes('kopi')) return '#FEF3C7';
-  if (n.includes('yogurt')) return '#EFF6FF';
-  if (n.includes('biskuit') || c.includes('camilan')) return '#F3E8FF';
-  if (n.includes('susu')) return '#FEE2E2';
-  return '#ECFDF5';
+function getProductIconBg() {
+  return 'var(--bg-subtle)';
 }
 
 function getNotifSvgIcon(title, tag) {
   const t = (title || '').toLowerCase();
   if (t.includes('camilan') || t.includes('scan') || tag === 'Kamera') {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`;
-  } else if (t.includes('pencapaian') || tag === 'Pencapaian') {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`;
+  } else if (t.includes('pencapaian') || tag === 'Pencapaian' || tag === 'Disiplin Sehat') {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
   } else {
-    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
   }
 }
 
@@ -617,46 +597,31 @@ function renderHomeDashboard() {
       `;
     } else {
       container.innerHTML = todayLogs.map(item => {
-      const iconHtml = getFigmaProductIconHtml(item.name, item.category);
-      let badgeBg = '#D1FAE5';
-      let badgeColor = '#065F46';
-      let dotColor = '#00A86B';
-      let sugarColor = '#00A86B';
+        const svgIcon = getProductSvgIcon(item.name, item.category);
+        const badgeClass = item.level === 'Rendah' ? 'pill-success' : (item.level === 'Sedang' ? 'pill-warning' : 'pill-danger');
+        const sugarColor = item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)');
 
-      if (item.level === 'Sedang') {
-        badgeBg = '#FEF3C7';
-        badgeColor = '#B45309';
-        dotColor = '#D97706';
-        sugarColor = '#B45309';
-      } else if (item.level === 'Tinggi') {
-        badgeBg = '#FEE2E2';
-        badgeColor = '#DC2626';
-        dotColor = '#EF4444';
-        sugarColor = '#DC2626';
-      }
-
-      return `
-        <div class="log-item-card" style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; border: 1px solid #E2E8F0; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);">
-          <div style="display: flex; align-items: center; gap: 14px;">
-            ${iconHtml}
-            <div>
-              <h5 style="font-family: var(--font-heading); font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">${item.name}</h5>
-              <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #64748B;">
-                <span>${item.time}</span>
-                <span>•</span>
-                <span style="background: ${badgeBg}; color: ${badgeColor}; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; gap: 4px;">
-                  <span style="width: 5px; height: 5px; border-radius: 50%; background: ${dotColor};"></span>
-                  ${item.level}
-                </span>
+        return `
+          <div class="log-item-card">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                ${svgIcon}
+              </div>
+              <div class="log-item-details">
+                <h5>${item.name}</h5>
+                <div class="log-item-meta">
+                  <span>${item.time}</span>
+                  <span>•</span>
+                  <span class="pill-badge ${badgeClass}">${item.level}</span>
+                </div>
               </div>
             </div>
+            <div class="log-sugar-amount">
+              <span class="val" style="color: ${sugarColor};">${item.sugar.toFixed(1)} g</span>
+              <span class="unit">gula</span>
+            </div>
           </div>
-          <div style="text-align: right;">
-            <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: ${sugarColor}; line-height: 1;">${item.sugar.toFixed(1)} g</div>
-            <span style="font-size: 11px; color: #64748B;">gula</span>
-          </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
   }
@@ -1184,7 +1149,7 @@ function renderHistoryScreen() {
           return `
             <div class="log-item-card">
               <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="log-icon-thumb" style="background: ${iconBg}; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <div class="log-icon-thumb" style="background: var(--bg-subtle); color: var(--text-body); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   ${svgIcon}
                 </div>
                 <div class="log-item-details">
@@ -1197,8 +1162,8 @@ function renderHistoryScreen() {
                 </div>
               </div>
               <div class="log-sugar-amount">
-                <span class="val" style="color: ${item.level === 'Tinggi' ? '#DC2626' : (item.level === 'Sedang' ? '#B45309' : '#0F172A')};">${item.sugar.toFixed(1)} g</span>
-                <span class="pill-badge ${badgeClass}" style="font-size: 11px; padding: 2px 6px; margin-top: 3px;">${item.level}</span>
+                <span class="val" style="color: ${item.level === 'Tinggi' ? 'var(--danger)' : (item.level === 'Sedang' ? 'var(--warning)' : 'var(--text-main)')};">${item.sugar.toFixed(1)} g</span>
+                <span class="pill-badge ${badgeClass}" style="margin-top: 4px;">${item.level}</span>
               </div>
             </div>
           `;
@@ -1351,31 +1316,29 @@ function renderNotificationsScreen() {
       `;
     } else {
       notifContainer.innerHTML = appState.notifications.map(n => {
-      const svgIcon = getNotifSvgIcon(n.title, n.tag);
-      let borderLeft = "3px solid #D97706";
-      if (n.title.includes("Camilan") || n.tag === "Kamera" || n.title.includes("Pencapaian") || n.tag === "Disiplin Sehat") {
-        borderLeft = "3px solid var(--primary)";
-      }
+        const svgIcon = getNotifSvgIcon(n.title, n.tag);
+        const iconColor = n.title.includes('Peringatan') ? 'var(--warning)' : 'var(--text-body)';
 
-      return `
-        <div class="notif-item-card" style="border-left: ${borderLeft}; opacity: ${n.read ? '0.78' : '1'};">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="display: flex; align-items: center;">${svgIcon}</span>
-              <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--text-main);">${n.title}</h5>
+        return `
+          <div class="notif-item-card" style="opacity: ${n.read ? '0.78' : '1'};">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="display: flex; align-items: center; color: ${iconColor};">${svgIcon}</span>
+                <h5 style="font-family: var(--font-heading); font-size: 13px; font-weight: 600; color: var(--text-main);">${n.title}</h5>
+                ${!n.read ? `<span aria-label="Belum dibaca" style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></span>` : ''}
+              </div>
+              <span style="font-size: 11px; color: var(--text-muted); white-space: nowrap;">${n.time}</span>
             </div>
-            <span style="font-size: 11px; color: var(--text-muted);">${n.time}</span>
-          </div>
-          <p style="font-size: 11.5px; color: var(--text-body); line-height: 1.4; margin-bottom: 8px;">${n.body || n.desc || ""}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px;">
-            <span class="pill-badge pill-neutral" style="font-size: 11px; padding: 2px 8px;">${n.tag}</span>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <button type="button" style="background: none; border: none; color: var(--primary-dark); font-weight: 600; font-size: 11.5px; cursor: pointer;" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
-              ${!n.read ? `<button type="button" style="background: none; border: none; color: var(--text-muted); font-weight: 600; font-size: 11.5px; cursor: pointer;" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 11px;">Dibaca</span>`}
+            <p style="font-size: 12px; color: var(--text-body); line-height: 1.45; margin-bottom: 8px;">${n.body || n.desc || ""}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px;">
+              <span class="pill-badge pill-neutral">${n.tag}</span>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" style="background: none; border: none; color: var(--primary-dark); font-weight: 600; font-size: 12px; cursor: pointer;" onclick="handleNotificationAction('${n.id}')">${n.actionText || 'Buka'}</button>
+                ${!n.read ? `<button type="button" style="background: none; border: none; color: var(--text-muted); font-weight: 500; font-size: 12px; cursor: pointer;" onclick="markNotificationRead('${n.id}')">Tandai Dibaca</button>` : `<span style="color: var(--text-muted); font-size: 11px;">Dibaca</span>`}
+              </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
   }

@@ -15,7 +15,7 @@
   --primary-border: #A7F3D0;
   
   /* Status Colors */
-  --warning: #D97706;
+  --warning: #B45309;
   --warning-bg: #FFFBEB;
   --warning-border: #FDE68A;
   
@@ -23,7 +23,7 @@
   --danger-bg: #FEF2F2;
   --danger-border: #FECACA;
 
-  --info: #2563EB;
+  --info: #1D4ED8;
   --info-bg: #EFF6FF;
   --info-border: #BFDBFE;
 
@@ -207,9 +207,7 @@ html, body {
   left: 24px;
   right: 24px;
   height: 64px;
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #FFFFFF;
   border-radius: 28px;
   border: 1px solid var(--border-card);
   display: grid;
@@ -370,20 +368,18 @@ html, body {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--primary);
-  box-shadow: 0 2px 8px rgba(0, 168, 107, 0.2);
   display: block;
 }
 
 .avatar-status-dot {
   position: absolute;
-  bottom: 0;
-  right: 0;
+  bottom: 2px;
+  right: 2px;
   width: 10px;
   height: 10px;
-  background: #00A86B;
+  background: var(--primary);
   border: 2px solid #FFFFFF;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
 /* Screen Profile Avatar & Tri-Metrics */
@@ -399,8 +395,7 @@ html, body {
   height: 76px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #6EE7B7;
-  box-shadow: 0 4px 14px rgba(0, 168, 107, 0.18);
+  border: 2px solid var(--primary-border);
   background: #FFFFFF;
   display: block;
 }
@@ -412,13 +407,12 @@ html, body {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #00A86B;
+  background: var(--primary);
   border: 2px solid #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .profile-stat-box {
@@ -450,8 +444,8 @@ html, body {
 }
 
 .header-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
   background: #FFFFFF;
   border: 1px solid var(--border-card);
@@ -460,8 +454,7 @@ html, body {
   justify-content: center;
   cursor: pointer;
   color: var(--text-main);
-  box-shadow: var(--shadow-xs);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .header-icon-btn:hover {
@@ -557,13 +550,12 @@ html, body {
    CRAFTED ATOMIC COMPONENTS (ANTI-SLOP)
    ============================================================ */
 
-/* Clean Card (Crisp 1px border, no muddy gradients) */
+/* Clean Card (Flat surface, crisp 1px border, no resting shadows) */
 .card-clean {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
   padding: 16px;
-  box-shadow: var(--shadow-xs);
   margin-bottom: 12px;
   position: relative;
 }
@@ -606,7 +598,7 @@ html, body {
   color: var(--info);
 }
 
-/* Clean Action Buttons (12px radius, solid and bold) */
+/* Clean Action Buttons (12px radius, flat solid fill) */
 .btn-primary {
   width: 100%;
   background: var(--primary);
@@ -614,21 +606,20 @@ html, body {
   border: none;
   border-radius: var(--radius-md);
   padding: 12px 18px;
+  min-height: 46px;
   font-family: var(--font-heading);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35);
 }
 
 .btn-primary:active {
@@ -642,15 +633,16 @@ html, body {
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
   padding: 11px 16px;
+  min-height: 46px;
   font-family: var(--font-heading);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .btn-secondary:hover {
@@ -659,13 +651,13 @@ html, body {
 }
 
 .btn-soft-purple {
-  background: #F5F3FF;
-  color: #6D28D9;
-  border: 1px solid #DDD6FE;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  border: 1px solid var(--border-card);
 }
 
 .btn-soft-purple:hover {
-  background: #EDE9FE;
+  background: #E2E8F0;
 }
 
 /* Clean Form Controls (No 9999px Pill Inputs) */
@@ -758,7 +750,7 @@ html, body {
    SCREEN 1: SPLASH SCREEN
    ============================================================ */
 #screen-splash {
-  background: linear-gradient(180deg, #ECFDF5 0%, #F8FAFC 50%);
+  background: var(--bg-surface);
   justify-content: space-between;
   align-items: center;
   text-align: center;
@@ -805,7 +797,6 @@ html, body {
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: var(--shadow-sm);
   margin: 0 auto 12px;
 }
 
@@ -886,7 +877,6 @@ html, body {
   border: 1px solid var(--border-card);
   border-radius: var(--radius-xl);
   padding: 16px;
-  box-shadow: var(--shadow-sm);
   margin: 16px 0 24px;
 }
 
@@ -1012,10 +1002,9 @@ html, body {
    ============================================================ */
 .home-sugar-card {
   background: #FFFFFF;
-  border-radius: 28px;
-  padding: 22px 18px 20px;
+  border-radius: var(--radius-xl);
+  padding: 20px 16px;
   border: 1px solid var(--border-card);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
   margin-bottom: 16px;
   position: relative;
 }
@@ -1040,13 +1029,13 @@ html, body {
 }
 
 .sugar-donut-fill {
-  stroke: #00A86B;
+  stroke: var(--primary);
   stroke-width: 16;
   stroke-linecap: round;
   fill: transparent;
   stroke-dasharray: 402.1;
   stroke-dashoffset: 128.7;
-  transition: stroke-dashoffset 0.8s ease, stroke 0.3s ease;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.25s ease;
 }
 
 .sugar-donut-center-info {
@@ -1125,13 +1114,13 @@ html, body {
 }
 
 .quick-tile-icon-box.bg-purple {
-  background: #EEF2FF;
-  color: #4F46E5;
+  background: var(--bg-subtle);
+  color: var(--text-body);
 }
 
 .quick-tile-icon-box.bg-amber {
-  background: #FFFBEB;
-  color: #D97706;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .quick-tile-text {
@@ -1148,12 +1137,11 @@ html, body {
   background: #FFFFFF;
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  box-shadow: var(--shadow-xs);
   transition: border-color 0.15s ease;
 }
 
@@ -1218,7 +1206,7 @@ html, body {
 .camera-viewfinder-bg {
   flex: 1;
   position: relative;
-  background: radial-gradient(circle at center, #1E293B 0%, #090D16 100%);
+  background: #111827;
   border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
@@ -1226,7 +1214,7 @@ html, body {
   justify-content: space-between;
   gap: 12px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   min-height: 290px;
 }
 
@@ -1409,13 +1397,7 @@ html, body {
 }
 
 .chart-bar-stem.stem-over {
-  background: repeating-linear-gradient(
-    45deg,
-    #DC2626,
-    #DC2626 4px,
-    #B91C1C 4px,
-    #B91C1C 8px
-  );
+  background: var(--danger);
 }
 
 /* ============================================================
@@ -1427,7 +1409,6 @@ html, body {
   border-radius: var(--radius-md);
   padding: 12px;
   margin-bottom: 8px;
-  box-shadow: var(--shadow-xs);
 }
 
 .toggle-switch-ios {
@@ -1497,8 +1478,7 @@ input:checked + .toggle-track:before {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.65);
   z-index: 2000;
   display: none;
   align-items: center;
@@ -1844,14 +1824,14 @@ input:checked + .toggle-track:before {
 .product-arch-frame {
   width: 148px;
   height: 148px;
-  background: #EEF2FF;
-  border-radius: 74px 74px 36px 36px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-xl);
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #E0E7FF;
+  border: 1px solid var(--border-card);
 }
 
 .product-arch-img {
@@ -1865,15 +1845,14 @@ input:checked + .toggle-track:before {
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(4px);
+  background: #FFFFFF;
+  border: 1px solid var(--border-card);
   padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 10px;
-  font-weight: 700;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-body);
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
 .sugar-breakdown-row {
@@ -1935,63 +1914,62 @@ input:checked + .toggle-track:before {
    EMIL KOWALSKI & TASTESKILL CRAFTSMANSHIP: AUTH & SOCIAL BUTTONS
    ============================================================ */
 
-/* Segmented Masuk / Daftar pill matching Figma */
+/* Segmented Masuk / Daftar control */
 .auth-segmented {
   display: flex;
-  background: #EEF2FF;
-  border-radius: 28px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
   padding: 4px;
-  margin-bottom: 20px;
-  height: 48px;
+  margin-bottom: 16px;
+  height: 44px;
 }
 
 .auth-tab-btn {
   flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 16px;
-  font-size: 13.5px;
+  padding: 8px 12px;
+  font-size: 13px;
   font-weight: 600;
   font-family: var(--font-heading);
-  border-radius: 24px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  color: #475569;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .auth-tab-btn.active {
   background: #FFFFFF;
-  color: #00A86B;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  color: var(--primary-dark);
+  font-weight: 600;
+  border: 1px solid var(--border-card);
 }
 
 .auth-tab-btn:active {
   transform: scale(0.98);
 }
 
-/* Auth Pill Inputs Matching Figma */
+/* Auth Inputs */
 .auth-pill-input {
   width: 100%;
-  height: 50px;
-  border-radius: 25px;
-  border: 1.5px solid #E2E8F0;
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-card);
   background: #FFFFFF;
   padding: 0 44px;
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-main);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.15s ease;
   outline: none;
 }
 
 .auth-pill-input:focus {
-  border-color: #00A86B;
-  box-shadow: 0 0 0 3px rgba(0, 168, 107, 0.15);
+  border-color: var(--primary);
 }
 
-/* Authentic Social Pill Buttons (Figma Exact) */
+/* Social Auth Buttons */
 .social-btns-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2001,44 +1979,40 @@ input:checked + .toggle-track:before {
 
 .social-pill-btn {
   height: 48px;
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: #FFFFFF;
-  border: 1.5px solid #E2E8F0;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--border-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   font-family: var(--font-heading);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-main);
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .social-pill-btn:hover {
-  background: #F8FAFC;
+  background: var(--bg-subtle);
   border-color: #CBD5E1;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .social-pill-btn:active {
-  transform: scale(0.97);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transform: scale(0.98);
 }
 
-/* Auth Security Box (Figma Exact) */
+/* Auth Info Box */
 .auth-security-box {
-  background: #EFF6FF;
-  border: 1.5px solid #DBEAFE;
-  border-radius: 20px;
-  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 /* Microinteraction tactile feedback across all buttons */
@@ -2313,38 +2287,37 @@ button.activity-tile {
   }
 }
 
-/* Health Focus Interactive Pills (Figma Exact) */
+/* Health Focus Interactive Chips */
 .health-focus-pill {
   cursor: pointer;
-  padding: 8px 16px;
-  border-radius: 20px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-heading);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  border: 1px solid transparent;
-  background: #EEF2FF;
-  color: #1E293B;
+  border: 1px solid var(--border-card);
+  background: var(--bg-subtle);
+  color: var(--text-body);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   user-select: none;
-  outline: none;
 }
 
 .health-focus-pill:hover {
-  background: #E0E7FF;
-  transform: translateY(-1px);
+  background: #E2E8F0;
 }
 
 .health-focus-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .health-focus-pill.active {
-  background: #005E38;
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(0, 94, 56, 0.22);
 }
 
 .health-focus-pill .focus-check-icon {
