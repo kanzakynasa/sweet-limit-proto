@@ -39,20 +39,13 @@
                 <div class="splash-leaf-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
                 </div>
-                <div class="splash-back-badge">‹</div>
               </div>
 
               <h1 class="splash-title">SweetLimits</h1>
               <p class="splash-sub">Kenali Gula, Jaga Kesehatan</p>
 
-              <div class="pill-badge pill-success" style="font-size: 10.5px; padding: 4px 14px;">
+              <div class="pill-badge pill-success" style="font-size: 11px; padding: 4px 12px;">
                 Gaya Hidup Sadar Gula
-              </div>
-
-              <div class="splash-pulse-row">
-                <div class="splash-dot"></div>
-                <div class="splash-dot"></div>
-                <div class="splash-dot"></div>
               </div>
             </div>
 
@@ -178,10 +171,10 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                   Panduan Gula Harian Cerdas
                 </span>
-                <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 4px; letter-spacing: -0.3px;">
+                <h2 id="authTitle" style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 4px; letter-spacing: -0.3px;">
                   Selamat Datang Kembali
                 </h2>
-                <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                <p id="authSubtitle" style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
                   Lanjutkan perjalanan pola hidup sehat rendah gula Anda bersama SweetLimits.
                 </p>
               </div>
@@ -192,10 +185,20 @@
                 <button type="button" class="auth-tab-btn" id="tabDaftar" onclick="switchAuthTab('register')">Daftar Akun Baru</button>
               </div>
 
-              <!-- Login Form -->
+              <!-- Login / Register Form -->
               <form onsubmit="handleAuthSubmit(event)">
+                <div class="form-group" id="authNameGroup" style="margin-bottom: 14px; display: none;">
+                  <label class="form-label" for="authFullName">Nama Lengkap</label>
+                  <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
+                    <span style="position: absolute; left: 16px; color: var(--text-muted); pointer-events: none;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <input type="text" class="auth-pill-input" id="authFullName" placeholder="Nama lengkap Anda">
+                  </div>
+                </div>
+
                 <div class="form-group" style="margin-bottom: 14px;">
-                  <label class="form-label">Email Pengguna</label>
+                  <label class="form-label" for="authEmail">Email Pengguna</label>
                   <div class="form-input-wrap" style="position: relative; display: flex; align-items: center;">
                     <span style="position: absolute; left: 16px; color: var(--text-muted); pointer-events: none;">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -226,7 +229,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="margin-bottom: 14px; width: 100%; height: 50px; border-radius: 25px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(0, 168, 107, 0.25);">
-                  <span>Masuk ke SweetLimits</span>
+                  <span id="authSubmitText">Masuk ke SweetLimits</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
               </form>
@@ -392,14 +395,23 @@
               <!-- Health Focus -->
               <div class="card-clean" style="margin-bottom: 12px;">
                 <label class="form-label" style="margin-bottom: 8px;">Kondisi atau Fokus Kesehatan</label>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" class="pill-badge pill-success" style="cursor: pointer; background: var(--primary-deep); color: white; border: none; padding: 6px 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    Pencegahan Diabetes
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="healthFocusContainer">
+                  <button type="button" class="health-focus-pill active" id="focus-diabetes_prevention" onclick="selectHealthFocus('diabetes_prevention')">
+                    <svg class="focus-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Pencegahan Diabetes</span>
                   </button>
-                  <button type="button" class="pill-badge pill-neutral" style="cursor: pointer; padding: 6px 14px; font-weight: 500;">Pradiabetes</button>
-                  <button type="button" class="pill-badge pill-neutral" style="cursor: pointer; padding: 6px 14px; font-weight: 500;">Diet Rendah Kalori</button>
-                  <button type="button" class="pill-badge pill-neutral" style="cursor: pointer; padding: 6px 14px; font-weight: 500;">Umum & Kebugaran</button>
+                  <button type="button" class="health-focus-pill" id="focus-pradiabetes" onclick="selectHealthFocus('pradiabetes')">
+                    <svg class="focus-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Pradiabetes</span>
+                  </button>
+                  <button type="button" class="health-focus-pill" id="focus-low_calorie" onclick="selectHealthFocus('low_calorie')">
+                    <svg class="focus-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Diet Rendah Kalori</span>
+                  </button>
+                  <button type="button" class="health-focus-pill" id="focus-general_fitness" onclick="selectHealthFocus('general_fitness')">
+                    <svg class="focus-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Umum & Kebugaran</span>
+                  </button>
                 </div>
               </div>
 
@@ -473,7 +485,7 @@
               <div class="header-actions">
                 <button class="header-icon-btn" onclick="navigateTo('screen-notifications')" aria-label="Notifikasi" title="Notifikasi" style="position: relative;">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  <span style="position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; background: #EF4444; border: 1.5px solid white; border-radius: 50%;"></span>
+                  <span id="homeNotifDot" style="position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; background: #EF4444; border: 1.5px solid white; border-radius: 50%;"></span>
                 </button>
                 <button class="header-avatar-btn" onclick="navigateTo('screen-profile')" aria-label="Buka Profil" title="Buka Profil">
                   <img src="assets/avatar_budi_hq.png" alt="Budi Santoso" class="header-avatar-img">
@@ -623,8 +635,9 @@
                 <div class="ocr-tag-capsule" style="background: rgba(15,23,42,0.8); border-color: rgba(255,255,255,0.3);" id="ocrTagServing">
                   • Takaran Saji: 250ml
                 </div>
-                <div class="ocr-tag-capsule" style="background: rgba(0, 168, 107, 0.85); color: white;" id="ocrTagSugar">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00A86B" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg> Terbaca Jelas - Gula Total: 18g
+                <div class="ocr-tag-capsule" style="background: rgba(5, 150, 105, 0.92); color: white;" id="ocrTagSugar">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Terbaca Jelas: Gula Total 18g</span>
                 </div>
               </div>
 
@@ -690,36 +703,36 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <div class="screen-header-center">Analisis Gula Produk</div>
-                <button class="header-icon-btn" onclick="bookmarkProduct()" aria-label="Simpan">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <button class="header-icon-btn" id="prodBookmarkBtn" onclick="bookmarkProduct()" aria-label="Simpan ke daftar pantauan">
+                  <svg id="prodBookmarkIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </button>
               </div>
 
-              <!-- Product Hero Card (Figma Exact) -->
+              <!-- Product Hero Card -->
               <div class="product-hero-card" style="background: #FFFFFF; border: 1px solid var(--border-card); border-radius: 24px; padding: 18px 16px; text-align: center; margin-bottom: 12px;">
                 <div class="product-arch-container">
                   <div class="product-arch-frame">
                     <img src="assets/product_tea_apple.png" alt="Teh Rasa Apel" class="product-arch-img">
-                    <span class="product-arch-badge">Kemasan Botol</span>
+                    <span class="product-arch-badge" id="prodPackagingLabel">Kemasan Botol</span>
                   </div>
                 </div>
-                <div class="product-category-label" style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Teh Buah Siap Minum</div>
-                <h2 class="product-title-large" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">Teh Rasa Apel 350ml</h2>
-                <div class="product-serving-sub" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Takaran saji: 1 botol (350 ml)</div>
+                <div class="product-category-label" id="prodAnalysisCat" style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Teh Buah Siap Minum</div>
+                <h2 class="product-title-large" id="prodAnalysisTitle" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">Teh Rasa Apel 350ml</h2>
+                <div class="product-serving-sub" id="prodAnalysisServing" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Takaran saji: 1 botol (350 ml)</div>
                 <div class="product-tags-row" style="display: flex; justify-content: center; gap: 8px;">
                   <span class="pill-badge pill-danger" id="prodGradeBadge" style="font-weight: 700; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    TINGGI GULA
+                    <span id="prodGradeText">TINGGI GULA</span>
                   </span>
                   <span class="pill-badge pill-info" id="prodSugarAmount" style="font-weight: 700; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-                    24g / botol
+                    <span id="prodSugarText">24g / sajian</span>
                   </span>
                 </div>
               </div>
 
-              <!-- Personal Quota Impact Card (Figma Exact) -->
-              <div class="card-clean" style="margin-bottom: 12px;">
+              <!-- Personal Quota Impact Card -->
+              <div class="card-clean" id="prodGradeBanner" style="margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                   <div style="display: flex; align-items: center; gap: 10px;">
                     <div style="width: 36px; height: 36px; border-radius: 50%; background: #FEE2E2; display: flex; align-items: center; justify-content: center; color: var(--danger);">
@@ -727,25 +740,25 @@
                     </div>
                     <div>
                       <strong style="font-size: 13.5px; color: var(--text-main); display: block;">Peringatan Kuota Personal</strong>
-                      <span style="font-size: 11px; color: var(--text-muted);">Batas Harian Anda: 30g</span>
+                      <span id="prodTargetSub" style="font-size: 11px; color: var(--text-muted);">Batas Harian Anda: 30.0 g</span>
                     </div>
                   </div>
-                  <div style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; color: var(--danger);">
+                  <div id="prodWarningPercent" style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; color: var(--danger);">
                     80%
                   </div>
                 </div>
 
                 <div style="width: 100%; height: 8px; background: #FEE2E2; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
-                  <div style="width: 80%; height: 100%; background: var(--danger); border-radius: 4px;"></div>
+                  <div id="prodWarningProgressFill" style="width: 80%; height: 100%; background: var(--danger); border-radius: 4px;"></div>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 12px;">
-                  <span style="color: var(--danger);">Produk ini: 24g</span>
-                  <span style="color: var(--primary);">Sisa kuota hari ini: 6g lagi</span>
+                  <span id="prodSugarImpactLabel" style="color: var(--danger);">Produk ini: 24.0 g</span>
+                  <span id="prodRemainingAfterLabel" style="color: var(--primary);">Sisa kuota target: 6.0 g lagi</span>
                 </div>
 
-                <div style="background: #FFF5F5; border-left: 3px solid var(--danger); padding: 10px 12px; border-radius: 6px; font-size: 11.5px; color: var(--text-body); line-height: 1.45; margin-bottom: 12px;">
-                  Mengandung <strong>80% dari total batas harian gula Anda (30g)</strong>. Mengonsumsi botol ini menyisakan sangat sedikit ruang untuk makanan/minuman manis lainnya hari ini.
+                <div id="prodWarningDesc" style="background: #FFF5F5; border-left: 3px solid var(--danger); padding: 10px 12px; border-radius: 6px; font-size: 11.5px; color: var(--text-body); line-height: 1.45; margin-bottom: 12px;">
+                  Mengandung <strong>80% dari total batas harian gula Anda (30.0 g)</strong>. Mengonsumsi botol ini menyisakan sangat sedikit ruang untuk makanan/minuman manis lainnya hari ini.
                 </div>
 
                 <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px;">
@@ -754,7 +767,7 @@
                   </div>
                   <div>
                     <div style="font-size: 11px; font-weight: 600; color: #92400E;">Ekuivalensi Sendok Teh</div>
-                    <div style="font-size: 12.5px; font-weight: 700; color: #78350F;" id="prodSpoonDesc">Setara dengan 6 sendok teh gula pasir</div>
+                    <div style="font-size: 12.5px; font-weight: 700; color: #78350F;" id="prodSpoonDesc">Setara dengan 6.0 sendok teh gula pasir</div>
                     <div style="font-size: 10.5px; color: #B45309;">(1 sdt gula pasir ≈ 4 gram)</div>
                   </div>
                 </div>
@@ -774,33 +787,33 @@
 
                 <div style="display: flex; justify-content: space-between; font-size: 11.5px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); margin-bottom: 10px;">
                   <span style="color: var(--text-muted);">Ukuran Takaran Saji</span>
-                  <strong style="color: var(--text-main);">350 ml (1 botol)</strong>
+                  <strong id="tableServing" style="color: var(--text-main);">350 ml (1 botol)</strong>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
                   <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
                     <div style="font-size: 10.5px; color: var(--text-muted);">Energi Total</div>
-                    <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--text-main);">130 <span style="font-size: 11px; font-weight: 600;">kkal</span></div>
+                    <div id="tableCalories" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--text-main);">130 <span style="font-size: 11px; font-weight: 600;">kkal</span></div>
                   </div>
                   <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
                     <div style="font-size: 10.5px; color: var(--text-muted);">Natrium</div>
-                    <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--text-main);">35 <span style="font-size: 11px; font-weight: 600;">mg</span></div>
+                    <div id="tableSodium" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--text-main);">35 <span style="font-size: 11px; font-weight: 600;">mg</span></div>
                   </div>
                 </div>
 
                 <div style="background: #FFF5F5; border: 1px solid #FECACA; border-radius: 10px; padding: 12px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <strong style="font-size: 13px; color: var(--danger);">Gula Total</strong>
-                    <strong style="font-family: var(--font-heading); font-size: 16px; color: var(--danger);">24 g</strong>
+                    <strong id="tableSugarTotal" style="font-family: var(--font-heading); font-size: 16px; color: var(--danger);">24.0 g</strong>
                   </div>
                   <div class="sugar-breakdown-row">
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-body);">
                       <span>Sukrosa (Gula Tambahan)</span>
-                      <strong>22 g</strong>
+                      <strong id="tableSucrose">22.0 g</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
-                      <span>Glukosa Alami (Ekstrak Apel)</span>
-                      <span>2 g</span>
+                      <span>Glukosa Alami</span>
+                      <span id="tableGlucose">2.0 g</span>
                     </div>
                   </div>
                 </div>
@@ -818,32 +831,8 @@
                   <span style="font-size: 10.5px; font-weight: 700; color: var(--primary);">Rekomendasi Cerdas</span>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; cursor: pointer;" onclick="alert('Rekomendasi: Teh Tawar Hangat tanpa gula (0 kalori & 0g gula)')">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                      <div class="log-icon-thumb" style="background: #E8FAF4; color: var(--primary);">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-                      </div>
-                      <div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">Teh Hijau / Hitam Tawar</div>
-                        <div style="font-size: 10.5px; color: var(--text-muted);">Tanpa gula tambahan sama sekali</div>
-                      </div>
-                    </div>
-                    <span class="pill-badge pill-success" style="font-size: 10.5px; font-weight: 700;">0g Gula</span>
-                  </div>
-
-                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; cursor: pointer;" onclick="alert('Rekomendasi: Infused water dengan potongan buah alami')">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                      <div class="log-icon-thumb" style="background: #E8FAF4; color: var(--primary);">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-                      </div>
-                      <div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">Air Infusi Apel & Kayu Manis</div>
-                        <div style="font-size: 10.5px; color: var(--text-muted);">Rasa manis alami dan menyegarkan</div>
-                      </div>
-                    </div>
-                    <span class="pill-badge pill-success" style="font-size: 10.5px; font-weight: 700;">&lt; 1g Gula</span>
-                  </div>
+                <div id="prodAlternativesContainer" style="display: flex; flex-direction: column; gap: 8px;">
+                  <!-- Rendered dynamically -->
                 </div>
               </div>
 
@@ -852,14 +841,14 @@
               </div>
 
               <!-- Two Full-Width CTAs -->
-              <button class="btn btn-primary" style="width: 100%; height: 50px; border-radius: 25px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px;" onclick="addProductToDailyLog()">
+              <button class="btn btn-primary" style="width: 100%; height: 50px; border-radius: 25px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px;" onclick="addCurrentProductToTodayLog()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Tambahkan ke Konsumsi Hari Ini</span>
               </button>
 
-              <button class="btn btn-secondary" style="width: 100%; height: 46px; border-radius: 23px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; background: #F1F5F9; border: 1px solid #CBD5E1; color: var(--text-body);" onclick="bookmarkProduct()">
+              <button class="btn btn-secondary" id="prodWatchlistBtn" style="width: 100%; height: 46px; border-radius: 23px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; background: #F1F5F9; border: 1px solid #CBD5E1; color: var(--text-body);" onclick="bookmarkProduct()">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                <span>Simpan ke Daftar Pantauan</span>
+                <span id="prodBookmarkLabel">Simpan ke Daftar Pantauan</span>
               </button>
             </section>
 
@@ -891,35 +880,35 @@
               <div class="calc-metrics-row">
                 <div class="calc-metric-cell">
                   <div style="font-size: 10px; color: var(--text-muted);">Batas Personal</div>
-                  <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800;">30<span style="font-size: 12px;">g</span></div>
+                  <div id="calcTargetVal" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800;">30.0<span style="font-size: 12px;">g</span></div>
                   <div style="font-size: 9.5px; color: var(--text-muted);">WHO Standar</div>
                 </div>
                 <div class="calc-metric-cell">
                   <div style="font-size: 10px; color: var(--text-muted);">Telah Masuk</div>
-                  <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #F59E0B;" id="calcConsumedVal">14<span style="font-size: 12px;">g</span></div>
-                  <div style="font-size: 9.5px; color: var(--text-muted);">46% Batas</div>
+                  <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #F59E0B;" id="calcConsumedVal">20.5<span style="font-size: 12px;">g</span></div>
+                  <div id="calcConsumedPct" style="font-size: 9.5px; color: var(--text-muted);">68% Batas</div>
                 </div>
                 <div class="calc-metric-cell">
                   <div style="font-size: 10px; color: var(--text-muted);">Sisa Aman</div>
-                  <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #10B981;" id="calcRemainingVal">16<span style="font-size: 12px;">g</span></div>
+                  <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #10B981;" id="calcRemainingVal">9.5<span style="font-size: 12px;">g</span></div>
                   <div style="font-size: 9.5px; color: var(--text-muted);">Tersedia</div>
                 </div>
               </div>
 
               <div style="width: 100%; height: 6px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; display: flex;">
-                <div style="width: 46%; background: var(--warning);"></div>
-                <div style="width: 54%; background: var(--primary);"></div>
+                <div id="calcUsedBar" style="width: 68%; background: var(--warning);"></div>
+                <div id="calcRemainBar" style="width: 32%; background: var(--primary);"></div>
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 4px;">
                 <span>0g</span>
                 <span>Simulasi Jatah Konsumsi</span>
-                <span>30g</span>
+                <span id="calcTargetMaxLabel">30.0g</span>
               </div>
             </div>
 
             <!-- Product Selection & Portion -->
             <div class="card-clean">
-              <label class="form-label">Cari Menu atau Produk</label>
+              <label class="form-label" for="calcProductSelect">Cari Menu atau Produk</label>
               <select id="calcProductSelect" class="form-input" style="margin-bottom: 12px;" onchange="updateCalculatorSimulation()">
                 <option value="boba">Teh Susu Boba Sedang (18.0g gula / 250ml)</option>
                 <option value="kopi">Kopi Susu Gula Aren (16.0g gula / 250ml)</option>
@@ -930,20 +919,20 @@
 
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="font-size: 12px; font-weight: 700;">Jumlah Porsi yang Dikonsumsi</span>
-                <span class="pill-badge pill-success" style="font-size: 10px;">Ukuran: 375 ml</span>
+                <span id="calcPortionMlBadge" class="pill-badge pill-success" style="font-size: 10px;">Ukuran: 375 ml</span>
               </div>
 
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" onclick="document.getElementById('portionRangeSlider').value = Math.max(0.5, parseFloat(document.getElementById('portionRangeSlider').value) - 0.5); updateCalculatorSimulation();">-</button>
-                <span style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--primary-dark);" id="portionValueText">1.5 gelas</span>
-                <button type="button" class="stepper-btn" onclick="document.getElementById('portionRangeSlider').value = Math.min(3.0, parseFloat(document.getElementById('portionRangeSlider').value) + 0.5); updateCalculatorSimulation();">+</button>
+                <button type="button" class="stepper-btn" onclick="document.getElementById('portionRangeSlider').value = Math.max(0.5, parseFloat(document.getElementById('portionRangeSlider').value) - 0.5); updateCalculatorSimulation();" aria-label="Kurangi porsi">-</button>
+                <span style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--primary-dark);" id="portionValueText">1.5 gelas (375ml)</span>
+                <button type="button" class="stepper-btn" onclick="document.getElementById('portionRangeSlider').value = Math.min(3.0, parseFloat(document.getElementById('portionRangeSlider').value) + 0.5); updateCalculatorSimulation();" aria-label="Tambah porsi">+</button>
               </div>
 
-              <input type="range" class="form-input" style="padding: 0; accent-color: var(--primary); height: 6px;" id="portionRangeSlider" min="0.5" max="3.0" step="0.5" value="1.5" oninput="updateCalculatorSimulation()">
+              <input type="range" class="form-input" style="padding: 0; accent-color: var(--primary); height: 6px;" id="portionRangeSlider" min="0.5" max="3.0" step="0.5" value="1.5" oninput="updateCalculatorSimulation()" aria-label="Pilih jumlah porsi">
               <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 4px;">
-                <span>0.5 Gelas (125ml)</span>
-                <span>1.5 Gelas</span>
-                <span>3 Gelas (750ml)</span>
+                <span>0.5 Porsi</span>
+                <span>1.5 Porsi</span>
+                <span>3.0 Porsi</span>
               </div>
             </div>
 
@@ -961,26 +950,27 @@
                     27.0 <span style="font-size: 18px;">gram</span>
                   </div>
                   <div style="font-size: 11px; font-weight: 600; color: #991B1B;" id="calcSpoonEquivalent">
-                    Setara ±6 sendok teh gula pasir
+                    Setara ~6.8 sendok teh gula pasir
                   </div>
                 </div>
-                <div style="width: 54px; height: 54px; border-radius: 50%; border: 2px dashed #EF4444; display: flex; align-items: center; justify-content: center; color: #DC2626; font-size: 10px; font-weight: 800; text-align: center; line-height: 1.1;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" style="display:block; margin:0 auto 2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>OVER LIMIT
+                <div id="calcOverBadgeRing" style="width: 54px; height: 54px; border-radius: 50%; border: 2px dashed #EF4444; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #DC2626; font-size: 9.5px; font-weight: 800; text-align: center; line-height: 1.1;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <span id="calcOverBadgeText">LEBIH</span>
                 </div>
               </div>
 
               <div style="background: white; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 11.5px; color: #7F1D1D; margin-bottom: 8px;" id="calcOverLimitMsg">
-                <strong>Melebihi Jatah Aman Harian!</strong> Melebihi sisa jatah harian Anda sebesar 11.0 gram!
+                <strong>Melebihi Jatah Aman Harian.</strong> Melebihi sisa jatah harian Anda sebesar 17.5 gram.
               </div>
 
               <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-body); background: #EEF2FF; padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 8px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M10 22l3-7 3-3-2-4-4 2v5"/><path d="M14 15l2 7"/></svg>
-                <div><strong>Waktu Pembakaran Alami:</strong> Memerlukan jalan santai ~35 menit untuk menyeimbangkan metabolisme.</div>
+                <div id="calcBurnAdvice"><strong>Estimasi Aktivitas:</strong> Setara jalan santai ~35 menit untuk membakar kalori gula ini.</div>
               </div>
 
               <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--primary-deep); background: #E8FAF4; padding: 8px 12px; border-radius: var(--radius-sm);">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.5 4.5 3 6h8c1.5-1.5 3-3.5 3-6a7 7 0 0 0-7-7z"/></svg>
-                <div><strong>Saran Pilihan Alternatif:</strong> Ganti opsi pemanis <em>Less Sugar 50%</em> (~13g gula - Masuk batas aman).</div>
+                <div id="calcAltAdvice"><strong>Saran Pilihan Alternatif:</strong> Ganti opsi pemanis 50% lebih rendah gula (~13.5g).</div>
               </div>
             </div>
 
@@ -1044,31 +1034,28 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
                   <span style="font-size: 13px; font-weight: 700;">Akumulasi 7 Hari</span>
                 </div>
-                <span class="pill-badge pill-success"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><polyline points="20 6 9 17 4 12"/></svg> Sangat Baik</span>
+                <button type="button" class="section-link" style="background: none; border: none; padding: 4px 0;" onclick="navigateTo('screen-trends')">Lihat Tren</button>
               </div>
 
-              <div style="margin: 8px 0 4px;">
-                <span style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: var(--primary-deep);">124</span>
-                <span style="font-size: 16px; font-weight: 600; color: var(--text-muted);">gram</span>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 4px;">
+                <div>
+                  <span id="historyWeeklyTotal" style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: var(--primary-deep);">144.0</span>
+                  <span style="font-size: 16px; font-weight: 600; color: var(--text-muted);">gram</span>
+                </div>
+                <span id="historyWeeklyStatusBadge" class="pill-badge pill-success">6/7 Hari Aman</span>
               </div>
 
               <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
-                <span>Rata-rata: <strong>17.7g / hari</strong></span>
-                <span>Batas: <strong>30g / hari</strong></span>
+                <span>Rata-rata: <strong id="historyWeeklyAvg">20.6 g / hari</strong></span>
+                <span>Batas: <strong id="historyWeeklyTarget">30.0 g / hari</strong></span>
               </div>
 
               <div style="width: 100%; height: 6px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden;">
-                <div style="width: 58%; height: 100%; background: var(--primary);"></div>
+                <div id="historyWeeklyProgress" style="width: 69%; height: 100%; background: var(--primary);"></div>
               </div>
 
-              <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 8px; text-align: center;">
-                <div>Sen<br><small>16g</small></div>
-                <div>Sel<br><small>19g</small></div>
-                <div style="color: var(--danger); font-weight: 700;">Rab<br><small>34g</small></div>
-                <div>Kam<br><small>22g</small></div>
-                <div>Jum<br><small>18.5g</small></div>
-                <div>Sab<br><small>18g</small></div>
-                <div>Min<br><small>16.5g</small></div>
+              <div id="historyWeeklyDays" style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center;">
+                <!-- Rendered dynamically from weeklyTrend -->
               </div>
             </div>
 
@@ -1116,54 +1103,45 @@
             <div class="trend-stat-grid">
               <div class="trend-stat-tile">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Rata-Rata Harian</span>
+                  <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Rata-rata Harian</span>
                   <span style="color: var(--primary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
                 </div>
-                <div style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--primary-deep); margin: 3px 0;">
-                  22.4 <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>
+                <div id="trendAvgVal" style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--primary-deep); margin: 3px 0;">
+                  20.6 <span style="font-size: 12px; color: var(--text-muted);">g/hari</span>
                 </div>
-                <span class="pill-badge pill-success" style="font-size: 9.5px;">↘ Turun 15%</span>
+                <span id="trendDeltaBadge" class="pill-badge pill-success" style="font-size: 11px;">31% di bawah batas</span>
               </div>
 
               <div class="trend-stat-tile">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Disiplin Batas</span>
+                  <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Disiplin Batas</span>
                   <span style="color: var(--primary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
                 </div>
-                <div style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--primary); margin: 3px 0;">
-                  5 <span style="font-size: 13px; color: var(--text-muted);">/ 7 Hari</span>
+                <div id="trendDisciplineVal" style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--primary); margin: 3px 0;">
+                  6 <span style="font-size: 13px; color: var(--text-muted);">/ 7 Hari</span>
                 </div>
-                <div style="font-size: 10.5px; color: var(--text-muted);">Di bawah target batas aman</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Di bawah target 30.0 g</div>
               </div>
             </div>
 
             <!-- Bar Chart Card -->
             <div class="chart-container-box">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <strong style="font-size: 13px;">Distribusi Mingguan (16 - 22 Mei)</strong>
-                <div style="display: flex; gap: 8px; font-size: 10px;">
+                <strong id="trendChartHeading" style="font-size: 13px;">Distribusi Mingguan (16–22 Mei)</strong>
+                <div style="display: flex; gap: 8px; font-size: 11px;">
                   <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: var(--primary); border-radius: 50%;"></span> Aman</span>
                   <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: var(--danger); border-radius: 50%;"></span> Lebih</span>
                 </div>
               </div>
 
-              <!-- Tooltip Bubble -->
-              <div style="background: #1E293B; color: white; border-radius: 6px; padding: 4px 8px; font-size: 10px; font-weight: 600; width: fit-content; margin: 0 auto 6px; box-shadow: var(--shadow-sm);">
-                • Rabu 22 Mei: 34g (+4g over limit)
+              <!-- Tooltip Banner -->
+              <div id="trendTooltipBanner" style="background: #1E293B; color: white; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600; width: fit-content; margin: 0 auto 8px;">
+                Rabu 18 Mei: 34.0g (+4.0g di atas batas 30g)
               </div>
 
               <!-- The Chart -->
-              <div class="chart-bars-wrap">
-                <div class="chart-threshold-dash"></div>
-                <span style="position: absolute; right: 0; bottom: 84px; font-size: 9px; color: var(--danger); font-weight: 700; z-index: 6;">Batas Maksimal 30g</span>
-
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 48px;"></div><span style="font-size: 10px; color: var(--text-muted);">Sen</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 56px;"></div><span style="font-size: 10px; color: var(--text-muted);">Sel</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem stem-over" style="height: 105px;"></div><span style="font-size: 10px; color: var(--danger); font-weight: 700;">Rab</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 65px;"></div><span style="font-size: 10px; color: var(--text-muted);">Kam</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 55px;"></div><span style="font-size: 10px; color: var(--text-muted);">Jum</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 54px;"></div><span style="font-size: 10px; color: var(--text-muted);">Sab</span></div>
-                <div class="chart-bar-column"><div class="chart-bar-stem" style="height: 49px;"></div><span style="font-size: 10px; color: var(--text-muted);">Min</span></div>
+              <div class="chart-bars-wrap" id="trendBarsContainer">
+                <!-- Rendered dynamically from weeklyTrend / monthlyTrend -->
               </div>
             </div>
 
@@ -1234,11 +1212,11 @@
                   </div>
                   <div>
                     <div style="font-size: 10px; color: var(--primary-dark); font-weight: 700; text-transform: uppercase;">STATUS PENGINGAT CERDAS</div>
-                    <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: var(--primary-deep);">4 Jadwal Aktif</div>
+                    <div id="activeSchedulesCount" style="font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: var(--primary-deep);">4 Jadwal Aktif</div>
                     <div style="font-size: 10.5px; color: var(--text-muted);">Sinkron dengan metabolisme harian</div>
                   </div>
                 </div>
-                <span class="pill-badge pill-success">Aktif</span>
+                <span id="activeSchedulesStatusBadge" class="pill-badge pill-success">Aktif</span>
               </div>
             </div>
 
@@ -1298,7 +1276,7 @@
                   <h3 style="font-family: var(--font-heading); font-size: 19px; font-weight: 800; color: #0F172A; margin-bottom: 2px;">Budi Santoso</h3>
                   <div style="font-size: 12px; color: #64748B; margin-bottom: 6px;">Anggota Aktif Sejak Maret 2024</div>
                   <span class="pill-badge" style="background: #E8FAF4; color: #00A86B; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 5px;">
-                    <span style="width: 6px; height: 6px; background: #00A86B; border-radius: 50%;"></span> Pola Sehat Rendah Gula
+                    <span style="width: 6px; height: 6px; background: #00A86B; border-radius: 50%;"></span> <span id="profileHealthTagText">Pola Sehat Rendah Gula</span>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00A86B" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                   </span>
                 </div>
@@ -1308,20 +1286,20 @@
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
                 <div class="profile-stat-box">
                   <div class="profile-stat-label">Beban Gula Harian</div>
-                  <div class="profile-stat-val" style="color: #00A86B;">62%</div>
+                  <div id="profileSugarLoadVal" class="profile-stat-val" style="color: #059669;">68%</div>
                 </div>
                 <div class="profile-stat-box">
                   <div class="profile-stat-label">Berat Badan</div>
-                  <div class="profile-stat-val">64 <small style="font-size: 11px; font-weight: 600; color: #64748B;">kg</small></div>
+                  <div id="profileWeightVal" class="profile-stat-val">64 <small style="font-size: 11px; font-weight: 600; color: #64748B;">kg</small></div>
                 </div>
                 <div class="profile-stat-box">
                   <div class="profile-stat-label">Tinggi Badan</div>
-                  <div class="profile-stat-val">172 <small style="font-size: 11px; font-weight: 600; color: #64748B;">cm</small></div>
+                  <div id="profileHeightVal" class="profile-stat-val">172 <small style="font-size: 11px; font-weight: 600; color: #64748B;">cm</small></div>
                 </div>
               </div>
             </div>
 
-            <!-- Personal Daily Target Card (Figma Exact) -->
+            <!-- Personal Daily Target Card -->
             <div class="card-clean" style="border-radius: 24px; padding: 16px; margin-bottom: 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
                 <span style="font-size: 11px; font-weight: 800; color: #065F46; text-transform: uppercase; display: flex; align-items: center; gap: 5px;">
@@ -1334,10 +1312,10 @@
 
               <div style="display: flex; justify-content: space-between; align-items: baseline; background: #F8FAFC; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid #E2E8F0;">
                 <div>
-                  <span style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: #0F172A;">30.0</span>
+                  <span id="profileDailyTargetText" style="font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: #0F172A;">30.0</span>
                   <span style="font-size: 14px; font-weight: 700; color: #64748B; margin-left: 4px;">gram / hari</span>
                 </div>
-                <span style="font-size: 12px; color: #64748B; font-weight: 600;">≈ 2.4 sdm</span>
+                <span id="profileDailyTargetSpoons" style="font-size: 12px; color: #64748B; font-weight: 600;">≈ 2.5 sdm</span>
               </div>
 
               <button class="btn-secondary" style="border-radius: 14px; background: #E8FAF4; border: 1px solid #A7F3D0; color: #00A86B; font-weight: 700; font-size: 12.5px; padding: 10px;" onclick="navigateTo('screen-limit-settings')">
@@ -1356,7 +1334,7 @@
                   </div>
                   <div style="flex: 1;">
                     <strong style="font-size: 13px; display: block; color: #0F172A;">Informasi Fisik & Biometrik</strong>
-                    <span style="font-size: 11px; color: #64748B;">BB: 64kg, TB: 172cm (BMI: 21.6 Ideal)</span>
+                    <span id="profileBiometricSummary" style="font-size: 11px; color: #64748B;">BB: 64 kg, TB: 172 cm (IMT: 21.6 Normal)</span>
                   </div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </div>
@@ -1372,19 +1350,19 @@
                   </div>
                   <div style="flex: 1;">
                     <strong style="font-size: 13px; display: block; color: #0F172A;">Pengaturan Notifikasi & Jadwal</strong>
-                    <span style="font-size: 11px; color: #64748B;">Pengingat Cek Gula Pagi & Malam Aktif</span>
+                    <span id="profileNotifSummary" style="font-size: 11px; color: #64748B;">4 jadwal pengingat aktif</span>
                   </div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </div>
-                <div class="profile-menu-row">
+                <div class="profile-menu-row" onclick="cycleMeasuringUnit()">
                   <div class="profile-menu-icon" style="background: #F5F3FF; color: #8B5CF6;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
                   </div>
                   <div style="flex: 1;">
                     <strong style="font-size: 13px; display: block; color: #0F172A;">Satuan Takaran</strong>
-                    <span style="font-size: 11px; color: #64748B;">Gram / Sendok Teh / Sendok Makan</span>
+                    <span style="font-size: 11px; color: #64748B;">Ketuk untuk ubah: Gram / Sendok Teh / Sendok Makan</span>
                   </div>
-                  <span class="pill-badge" style="background: #E8FAF4; color: #00A86B; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Gram (g)</span>
+                  <span id="profileUnitBadge" class="pill-badge" style="background: #E8FAF4; color: #00A86B; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Gram (g)</span>
                 </div>
               </div>
             </div>
